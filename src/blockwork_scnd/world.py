@@ -111,7 +111,7 @@ def read_portwatch(reply: dict, country: str = "India", most: int = 25) -> list[
     """IMF PortWatch disaster records, as disruptions with cautious grade-C effects a human should check."""
     if "features" not in reply:
         said = (reply.get("error") or {}).get("message") or "nothing useful"
-        raise ContractError(f"PortWatch turned the request down. It said: {str(said)[:120]}. Try again in a few minutes.")
+        raise ContractError(f"PortWatch turned the request down. It said: {str(said)[:120].rstrip(".")}. Try again in a few minutes.")
     severity = {"RED": (3, 8, 18), "ORANGE": (2, 5, 10), "GREEN": (1, 2, 4)}
     rows = [{k.lower(): v for k, v in f.get("attributes", {}).items()} for f in reply["features"]]
     rows = [r for r in rows if country.lower() in " ".join(str(v) for v in r.values()).lower()]
