@@ -1,10 +1,10 @@
-import { count, el, table } from '../kit.js';
+import { area, count, el, table } from '../kit.js';
 
 export default function fill(box, result) {
   const { sites } = result.answer;
   const columns = [['Warehouse', (s) => el('strong', {}, s.name)], ['Region', (s) => s.region || '']];
-  if (sites[0].area != null) columns.push(['Space', (s) => `${count(s.area)} m²`, true]);
-  if (sites[0].area_low != null) columns.push(['Likely range', (s) => `${count(s.area_low)} to ${count(s.area_high)} m²`, true]);
+  if (sites[0].area != null) columns.push(['Space', (s) => area(s.area), true]);
+  if (sites[0].area_low != null) columns.push(['Likely range', (s) => `${area(s.area_low)} to ${area(s.area_high)}`, true]);
   if (sites[0].tonnes != null) columns.push(['Tonnes a year', (s) => count(s.tonnes), true]);
   columns.push(['Customers', (s) => count(s.customers), true]);
   box.append(table(columns, sites),

@@ -1,0 +1,319 @@
+{
+ "title": "Festival lanterns in the west (sample)",
+ "sample": true,
+ "goal": "freight-cut",
+ "promise": {"hours": 24, "share": 0.6},
+ "budget": null,
+ "counts": {"min": 1, "max": 2},
+ "must_keep": ["aslali"],
+ "exclude": [],
+ "rules": [],
+ "years": {"now": "Today", "then": "Year 3"},
+ "today": {"hubs": ["aslali"], "per_tonne": 138000, "rates": {"freight": 0.88, "rent": 0.86, "wage": 0.85}},
+ "sales": {"per_tonne": 150000, "target": 0.03},
+ "mix_trucks": true,
+ "space_paid": "peak",
+ "roads": {"aslali": {"surat": 262, "indore": 389, "nagpur": 858}, "mandideep": {"indore": 214, "jabalpur": 306}},
+ "calendar": [
+  {
+   "id": "plain",
+   "name": "Plain months",
+   "months": 5,
+   "in": [1, 2, 4, 5, 6],
+   "story": "Steady orders and open roads.",
+   "effects": {"demand": 0.78},
+   "source": "Invented for the sample"
+  },
+  {
+   "id": "monsoon",
+   "name": "Monsoon",
+   "months": 3,
+   "in": [7, 8, 9],
+   "story": "Slower trucks, and two more days of stock to stay safe.",
+   "effects": {"demand": 0.8, "speed": 0.85, "delay_days": 2, "freight": 1.04},
+   "source": "Invented for the sample"
+  },
+  {
+   "id": "festive",
+   "name": "Festival rush",
+   "months": 2,
+   "in": [10, 11],
+   "story": "The season lanterns are made for. Trucks are scarce and dear.",
+   "effects": {"demand": 1.75, "freight": 1.12},
+   "source": "Invented for the sample"
+  },
+  {
+   "id": "wedding",
+   "name": "Wedding season",
+   "months": 2,
+   "in": [12, 3],
+   "story": "A second, smaller peak.",
+   "effects": {"demand": 1.1},
+   "source": "Invented for the sample"
+  }
+ ],
+ "facts": {"has_season": false, "industry": "consumer goods"},
+ "numbers_source": "Invented for the sample",
+ "numbers_grade": "D",
+ "numbers": {"site_fixed": [1500000, 1800000, 2300000], "handling_per_tonne": [260, 320, 410], "margin": [0.08, 0.11, 0.14]},
+ "categories": [
+  {"id": "lanterns", "name": "Lanterns", "unit_kg": 0.9, "unit_m3": 0.008, "numbers": {"peak_factor": 1}},
+  {"id": "candles", "name": "Candles", "unit_kg": 1.2, "unit_m3": 0.003, "numbers": {"peak_factor": 1}}
+ ],
+ "nodes": [
+  {
+   "id": "ahmedabad",
+   "name": "Ahmedabad",
+   "kind": "customer",
+   "lat": 23.02,
+   "lon": 72.57,
+   "region": "Gujarat",
+   "trips": 317,
+   "orders": 26600,
+   "volume": {"lanterns": 1330.0, "candles": 570.0},
+   "volume_today": {"lanterns": 1155.0, "candles": 495.0}
+  },
+  {
+   "id": "surat",
+   "name": "Surat",
+   "kind": "customer",
+   "lat": 21.17,
+   "lon": 72.83,
+   "region": "Gujarat",
+   "trips": 192,
+   "orders": 16100,
+   "volume": {"lanterns": 805.0, "candles": 345.0},
+   "volume_today": {"lanterns": 651.0, "candles": 279.0}
+  },
+  {
+   "id": "vadodara",
+   "name": "Vadodara",
+   "kind": "customer",
+   "lat": 22.31,
+   "lon": 73.18,
+   "region": "Gujarat",
+   "trips": 120,
+   "orders": 10080,
+   "volume": {"lanterns": 504.0, "candles": 216.0},
+   "volume_today": {"lanterns": 420.0, "candles": 180.0}
+  },
+  {
+   "id": "rajkot",
+   "name": "Rajkot",
+   "kind": "customer",
+   "lat": 22.3,
+   "lon": 70.8,
+   "region": "Gujarat",
+   "trips": 107,
+   "orders": 8960,
+   "volume": {"lanterns": 448.0, "candles": 192.0},
+   "volume_today": {"lanterns": 378.0, "candles": 162.0}
+  },
+  {
+   "id": "bhavnagar",
+   "name": "Bhavnagar",
+   "kind": "customer",
+   "lat": 21.76,
+   "lon": 72.15,
+   "region": "Gujarat",
+   "trips": 43,
+   "orders": 3640,
+   "volume": {"lanterns": 182.0, "candles": 78.0},
+   "volume_today": {"lanterns": 154.0, "candles": 66.0}
+  },
+  {
+   "id": "jamnagar",
+   "name": "Jamnagar",
+   "kind": "customer",
+   "lat": 22.47,
+   "lon": 70.06,
+   "region": "Gujarat",
+   "trips": 38,
+   "orders": 3220,
+   "volume": {"lanterns": 161.0, "candles": 69.0},
+   "volume_today": {"lanterns": 140.0, "candles": 60.0}
+  },
+  {
+   "id": "udaipur",
+   "name": "Udaipur",
+   "kind": "customer",
+   "lat": 24.58,
+   "lon": 73.71,
+   "region": "Rajasthan",
+   "trips": 52,
+   "orders": 4340,
+   "volume": {"lanterns": 217.0, "candles": 93.0},
+   "volume_today": {"lanterns": 175.0, "candles": 75.0}
+  },
+  {
+   "id": "jodhpur",
+   "name": "Jodhpur",
+   "kind": "customer",
+   "lat": 26.24,
+   "lon": 73.02,
+   "region": "Rajasthan",
+   "trips": 57,
+   "orders": 4760,
+   "volume": {"lanterns": 238.0, "candles": 102.0},
+   "volume_today": {"lanterns": 196.0, "candles": 84.0}
+  },
+  {
+   "id": "indore",
+   "name": "Indore",
+   "kind": "customer",
+   "lat": 22.72,
+   "lon": 75.86,
+   "region": "Madhya Pradesh",
+   "trips": 208,
+   "orders": 17500,
+   "volume": {"lanterns": 875.0, "candles": 375.0},
+   "volume_today": {"lanterns": 672.0, "candles": 288.0}
+  },
+  {
+   "id": "bhopal",
+   "name": "Bhopal",
+   "kind": "customer",
+   "lat": 23.26,
+   "lon": 77.41,
+   "region": "Madhya Pradesh",
+   "trips": 137,
+   "orders": 11480,
+   "volume": {"lanterns": 574.0, "candles": 246.0},
+   "volume_today": {"lanterns": 434.0, "candles": 186.0}
+  },
+  {
+   "id": "ujjain",
+   "name": "Ujjain",
+   "kind": "customer",
+   "lat": 23.18,
+   "lon": 75.78,
+   "region": "Madhya Pradesh",
+   "trips": 48,
+   "orders": 4060,
+   "volume": {"lanterns": 203.0, "candles": 87.0},
+   "volume_today": {"lanterns": 154.0, "candles": 66.0}
+  },
+  {
+   "id": "kota",
+   "name": "Kota",
+   "kind": "customer",
+   "lat": 25.18,
+   "lon": 75.83,
+   "region": "Rajasthan",
+   "trips": 55,
+   "orders": 4620,
+   "volume": {"lanterns": 231.0, "candles": 99.0},
+   "volume_today": {"lanterns": 189.0, "candles": 81.0}
+  },
+  {
+   "id": "jabalpur",
+   "name": "Jabalpur",
+   "kind": "customer",
+   "lat": 23.18,
+   "lon": 79.99,
+   "region": "Madhya Pradesh",
+   "trips": 60,
+   "orders": 5040,
+   "volume": {"lanterns": 252.0, "candles": 108.0},
+   "volume_today": {"lanterns": 182.0, "candles": 78.0}
+  },
+  {
+   "id": "nagpur",
+   "name": "Nagpur",
+   "kind": "customer",
+   "lat": 21.15,
+   "lon": 79.09,
+   "region": "Maharashtra",
+   "trips": 102,
+   "orders": 8540,
+   "volume": {"lanterns": 427.0, "candles": 183.0},
+   "volume_today": {"lanterns": 329.0, "candles": 141.0}
+  },
+  {
+   "id": "plant",
+   "name": "Morbi plant",
+   "kind": "plant",
+   "lat": 22.82,
+   "lon": 70.84,
+   "region": "Gujarat",
+   "trips": 576,
+   "volume": {"lanterns": 6447.0, "candles": 2763.0},
+   "volume_today": {"lanterns": 5229.0, "candles": 2241.0}
+  }
+ ],
+ "hubs": [
+  {
+   "id": "aslali",
+   "belt": "Aslali",
+   "sub_belt": "Ahmedabad",
+   "lat": 22.91,
+   "lon": 72.59,
+   "region": "Gujarat",
+   "numbers": {"rent_rate": [205, 240, 285], "entry_charge": [1500, 1800, 2400]}
+  },
+  {
+   "id": "pithampur",
+   "belt": "Pithampur",
+   "sub_belt": "Indore",
+   "lat": 22.61,
+   "lon": 75.68,
+   "region": "Madhya Pradesh",
+   "numbers": {"rent_rate": [125, 150, 185]}
+  },
+  {
+   "id": "mandideep",
+   "belt": "Mandideep",
+   "sub_belt": "Bhopal",
+   "lat": 23.09,
+   "lon": 77.51,
+   "region": "Madhya Pradesh",
+   "numbers": {"rent_rate": [200, 235, 290]}
+  },
+  {"id": "kim", "belt": "Kim", "sub_belt": "Surat", "lat": 21.4, "lon": 72.92, "region": "Gujarat", "numbers": {"rent_rate": [215, 255, 310]}},
+  {"id": "bagru", "belt": "Bagru", "sub_belt": "Jaipur", "lat": 26.81, "lon": 75.55, "region": "Rajasthan", "numbers": {"rent_rate": [170, 205, 250]}},
+  {"id": "kota-hub", "belt": "Kota", "sub_belt": "Ranpur", "lat": 25.05, "lon": 75.84, "region": "Rajasthan", "numbers": {"rent_rate": [140, 170, 215]}},
+  {
+   "id": "butibori",
+   "belt": "Butibori",
+   "sub_belt": "Nagpur",
+   "lat": 20.94,
+   "lon": 79.0,
+   "region": "Maharashtra",
+   "numbers": {"rent_rate": [165, 200, 245]}
+  },
+  {"id": "madri", "belt": "Madri", "sub_belt": "Udaipur", "lat": 24.55, "lon": 73.75, "region": "Rajasthan", "numbers": {"rent_rate": [150, 180, 225]}}
+ ],
+ "trucks": [
+  {
+   "id": "out-2t",
+   "name": "2.5-tonne truck",
+   "job": "out",
+   "numbers": {"fleet_out_start": [700, 900, 1200], "fleet_out_km": [19, 23, 29], "fleet_out_min": [1500, 1800, 2300], "fleet_out_load": 2.5}
+  },
+  {
+   "id": "out-7t",
+   "name": "7-tonne truck",
+   "job": "out",
+   "numbers": {"fleet_out_start": [1100, 1400, 1900], "fleet_out_km": [29, 35, 44], "fleet_out_min": [2600, 3100, 3900], "fleet_out_load": 7}
+  },
+  {
+   "id": "out-15t",
+   "name": "15-tonne truck",
+   "job": "out",
+   "numbers": {"fleet_out_start": [1700, 2200, 2900], "fleet_out_km": [44, 53, 66], "fleet_out_min": [4600, 5500, 6900], "fleet_out_load": 15}
+  },
+  {
+   "id": "in-15t",
+   "name": "15-tonne truck",
+   "job": "in",
+   "numbers": {"fleet_in_start": [1700, 2200, 2900], "fleet_in_km": [44, 53, 66], "fleet_in_min": [4600, 5500, 6900], "fleet_in_load": 15}
+  },
+  {
+   "id": "in-24t",
+   "name": "24-tonne trailer",
+   "job": "in",
+   "numbers": {"fleet_in_start": [2300, 2900, 3800], "fleet_in_km": [56, 68, 85], "fleet_in_min": [6500, 7800, 9800], "fleet_in_load": 24}
+  }
+ ],
+ "disruptions": ["fuel-jump", "monsoon-closures"]
+}

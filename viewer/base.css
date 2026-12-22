@@ -4,13 +4,21 @@
   --paper: #ffffff; --ink: #16191c; --soft: #59616a; --line: #e3e6e8; --fill: #f4f5f6; --quiet: #c9ced3;
   --accent: #1d5f8a; --on-accent: #ffffff; --good: #1c7a4c; --bad: #b0321f;
   --land: #f0f2f3; --home: #e4e8ea; --border: #ffffff;
+  --one: #257de0; --two: #f47230; --three: #00b894; --new: #1f7a63; --mark: #fbe27a;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #131619; --ink: #eceff1; --soft: #a3abb3; --line: #2b3035; --fill: #1c2024; --quiet: #4b535b;
     --accent: #6fb1dc; --on-accent: #0d1a23; --good: #5cc08d; --bad: #f08a76;
     --land: #1b1f23; --home: #252a2f; --border: #131619;
+    --one: #338ced; --two: #e76624; --three: #00a888; --new: #55c4a2; --mark: #5f5522;
   }
+}
+/* A library's own look is drawn for light paper. */
+:root.dressed {
+  color-scheme: light;
+  --paper: #ffffff; --ink: #16191c; --soft: #59616a; --line: #e3e6e8; --fill: #f4f5f6; --quiet: #c9ced3; --good: #1c7a4c; --bad: #b0321f;
+  --land: #f0f2f3; --home: #e4e8ea; --border: #ffffff; --one: #257de0; --two: #f47230; --three: #00b894; --new: #1f7a63; --mark: #fbe27a;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

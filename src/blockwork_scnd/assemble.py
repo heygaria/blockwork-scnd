@@ -9,7 +9,7 @@ import json
 import math
 from dataclasses import dataclass, field
 
-from blockwork_scnd.contract import ContractError, rule_holds
+from blockwork_scnd.contract import BESIDE, ContractError, base_name, rule_holds
 from blockwork_scnd.library import Library
 
 STAGE_ORDER = ("tool", "place", "refine", "network", "answer", "report")
@@ -101,13 +101,20 @@ def order(library: Library, cards: list, supplied: set, facts: dict) -> tuple[li
         needs[card.id] = set()
         for port in card.needs if card.stage != "tool" else ():
             by_count = card.stage in ("answer", "report") and port.name.startswith("by_count_")
-            name = source(port.name.removeprefix("by_count_") if by_count else port.name)
+            beside = card.stage == "network" and port.name.startswith(BESIDE)
+            name = source(base_name(port.name) if by_count or beside else port.name)
+            if port.name.startswith("lowest_") and beside:  # the cheapest qualifier needs prices, and a function that says who qualifies
+                for other in ("price", "qualifies"):
+                    if other in giver:
+                        needs[card.id].add(giver[other].id)
+                    else:
+                        missing.append(f"{card.id} needs {port.name}, and nothing gives {other}")
             if by_count and name in giver and giver[name].stage != "network":
                 raise ContractError(f"{card.id}: {port.name} must come from the network stage")
             if name in giver:
                 if name not in {p.name for p in card.gives}:
                     needs[card.id].add(giver[name].id)
-            elif not by_count and name in library.variables:
+            elif not by_count and not beside and name in library.variables:
                 variables.add(name)
             elif name not in supplied and not port.optional:
                 missing.append(f"{card.id} needs {name}, which nothing gives")
@@ -162,7 +169,7 @@ def best_combinations(open_jobs: list, answers: list, want: int):
 def without_idle_helpers(cards: list, library: Library) -> list:
     """Helpers and tools join only when another function needs what they give, or calls them."""
     while True:
-        wanted = {p.name.removeprefix("by_count_") for c in cards for p in c.needs if c.stage != "tool"}
+        wanted = {base_name(p.name) for c in cards for p in c.needs if c.stage != "tool"}
         called = {library.job(library.cards[u]) for c in cards for u in c.uses}
         kept = [c for c in cards if library.job(c) in called or (c.stage != "tool" and (not c.helper or wanted & {p.name for p in c.gives}))]
         if len(kept) == len(cards):
@@ -202,3 +209,20 @@ def assemble(library: Library, facts: dict, supplied: set, chooser, count: int =
     decided = [{"job": q["job"], "question": q["question"], "by": a["by"], "shares": a["shares"], "note": a.get("note")}
                for q, a in zip(open_jobs, answers, strict=True)]
     return {"engines": engines, "possible": possible, "refused": refused, "decisions": decided}
+
+
+def judged_by(library: Library, engine, facts: dict, supplied: set) -> dict | None:
+    """The same engine with another goal in place of its own, or None when the library has no function for that goal."""
+    fixed, open_jobs = questions(library, facts)
+    cards = list(fixed)
+    for question in open_jobs:
+        options = question["options"]
+        pick = engine.choices.get(question["job"])
+        card = options[pick if pick in options else min(options)]["card"]
+        if card is not None:
+            cards.append(card)
+    try:
+        run_order, aliases, variables = order(library, without_idle_helpers(cards, library), supplied, facts)
+    except ContractError:
+        return None
+    return {"functions": run_order, "aliases": aliases, "variables": variables}

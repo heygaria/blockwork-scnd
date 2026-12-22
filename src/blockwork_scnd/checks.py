@@ -3,6 +3,7 @@
 import ast
 
 from blockwork_scnd import twins
+from blockwork_scnd.contract import BESIDE
 from blockwork_scnd.library import Library, check_code
 from blockwork_scnd.model import CURVES, SUPPLIED
 
@@ -30,7 +31,8 @@ def check_wiring(library: Library) -> list[str]:
 
     Tools get their inputs from whoever calls them, and helpers join only an engine that already asks for them."""
     given = {p.name for c in library.cards.values() for p in c.gives}
-    known = given | set(SUPPLIED) | set(CURVES) | set(library.variables) | FROM_FRAME | {f"by_count_{n}" for n in given | set(SUPPLIED)}
+    beside = {prefix + n for prefix in BESIDE for n in given | set(SUPPLIED)}
+    known = beside | given | set(SUPPLIED) | set(CURVES) | set(library.variables) | FROM_FRAME | {f"by_count_{n}" for n in given | set(SUPPLIED)}
     return [f"{c.id}: nothing gives {p.name}" for c in library.cards.values() 
             for p in c.needs if c.stage != "tool" and not c.helper and not p.optional and p.name not in known]
 

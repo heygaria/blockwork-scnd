@@ -17,7 +17,7 @@ from blockwork_scnd.model import EFFECTS, EVENT_LEVELS
 
 PORTWATCH = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/portwatch_disruptions_database/FeatureServer/0/query"
 PORTWATCH_CREDIT = "Source: International Monetary Fund, PortWatch, https://portwatch.imf.org"
-ORIGINS = {"human": 0, "feed": 1, "seed": 2}
+ORIGINS = {"human": 0, "feed": 1, "seed": 2, "market": 3}  # a market rate is a second opinion: it sits beside an estimate until a person settles the two
 
 
 def check_event(event: dict) -> dict:
@@ -63,14 +63,21 @@ class World:
         if grade not in "ABCD" or not source.strip():
             raise ContractError(f"{variable} for {item}: every fact needs a source and a grade from A to D")
         if origin not in ORIGINS:
-            raise ContractError(f"{variable} for {item}: origin must be human, feed or seed")
+            raise ContractError(f"{variable} for {item}: origin must be human, feed, seed or market")
         with self.db:
             self.db.execute("insert into facts (variable,item,low,expected,high,unit,source,grade,origin,seen_on) values (?,?,?,?,?,?,?,?,?,?)",
                             (variable, item, low, expected, high, unit, source, grade, origin, seen_on or dt.date.today().isoformat()))
 
     def fact(self, variable: str, item: str) -> dict | None:
-        """The best fact: a human's before a feed's before a seed's, then the newest."""
-        rows = self.db.execute("select low,expected,high,unit,source,grade,origin,seen_on,id from facts where variable=? and item=?", (variable, item)).fetchall()
+        """The best fact: a human's before a feed's before a seed's, then the newest. Market rates are asked for by name."""
+        return self._best(variable, item, "origin<>'market'")
+
+    def market(self, variable: str, item: str) -> dict | None:
+        """The newest market rate for a number."""
+        return self._best(variable, item, "origin='market'")
+
+    def _best(self, variable: str, item: str, which: str) -> dict | None:
+        rows = self.db.execute(f"select low,expected,high,unit,source,grade,origin,seen_on,id from facts where variable=? and item=? and {which}", (variable, item)).fetchall()
         if not rows:
             return None
         best = min(rows, key=lambda r: (ORIGINS[r[6]], [-ord(c) for c in r[7]], -r[8]))
@@ -97,7 +104,7 @@ class World:
     def size(self) -> dict:
         one = lambda sql: self.db.execute(sql).fetchone()[0]  # noqa: E731
         return {"facts": one("select count(*) from facts"), "human": one("select count(*) from facts where origin='human'"),
-                "events": one("select count(*) from events")}
+                "market": one("select count(*) from facts where origin='market'"), "events": one("select count(*) from events")}
 
 
 # --- Feeds -------------------------------------------------------------------------------------------------------------

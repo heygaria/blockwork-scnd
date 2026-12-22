@@ -2,14 +2,14 @@
 
 import numpy as np
 
-from blockwork_scnd.contract import ORDER, ContractError
+from blockwork_scnd.contract import ORDER, SIZE, ContractError
 from blockwork_scnd.library import load_code
 
 
 def full(array, axes: str, xp=np):
-    """A value with its own axes, reshaped so it holds all five."""
+    """A value with its own axes, reshaped so it holds all five. Truck size, when named, comes sixth."""
     sizes = dict(zip(axes, array.shape, strict=True))
-    return xp.reshape(array, tuple(sizes.get(axis, 1) for axis in ORDER))
+    return xp.reshape(array, tuple(sizes.get(axis, 1) for axis in (ORDER + SIZE if SIZE in axes else ORDER)))
 
 
 class Values:
@@ -18,20 +18,34 @@ class Values:
     def __init__(self, aliases: dict | None = None):
         self.held: dict = {}
         self.aliases = aliases or {}
+        self.monthly: dict = {}  # values still split by month type, once a year has been made of them
+        self.to_year = None
+        self.space = None
+        self.beside: dict = {}
 
     def put(self, name: str, axes: str, array) -> None:
         self.held[name] = (axes, array)
 
+    def close_year(self, to_year) -> None:
+        """From here on every value reads as one year. Each is averaged when first asked for."""
+        self.monthly, self.to_year = dict(self.held), to_year
+        self.held = {}
+
     def real(self, name: str) -> str:
-        while name not in self.held and name in self.aliases:
+        while name not in self.held and name not in self.monthly and name in self.aliases:
             name = self.aliases[name]
         return name
 
     def __contains__(self, name: str) -> bool:
-        return self.real(name) in self.held
+        real = self.real(name)
+        return real in self.held or real in self.monthly
 
     def get(self, name: str):
-        return self.held[self.real(name)]
+        real = self.real(name)
+        if real not in self.held and real in self.monthly:
+            axes, array = self.monthly[real]
+            self.held[real] = (axes, self.to_year(real, array))
+        return self.held[real]
 
 
 class Runtime:
@@ -97,51 +111,61 @@ class Runtime:
                 left += [p.name for p in giver[name].needs]
         return found
 
-    def wide(self, values: Values, xp=np, kept: dict | None = None, changes: frozenset = frozenset(), check: bool = False, wanted: tuple = ()) -> None:
+    def wide(self, values: Values, xp=np, kept: dict | None = None, changes: frozenset = frozenset(), check: bool = False, wanted: tuple = (), year=None) -> None:
         """The network stage: every array has five axes.
 
         `kept` carries results from one block to the next. `changes` names every input that may differ between those
         blocks; anything fed by one is worked out again. An array's own size says nothing here: a block of one
-        scenario looks constant and is not.
+        scenario looks constant and is not. `year` runs what a year needs: months first, then the whole.
         """
         kept = {} if kept is None else kept
         changing = set(changes)
         some = self.behind(wanted) if wanted else None
-        for card in self.stage("network"):
-            if some is not None and card.id not in some:
-                continue
-            names = [(p, values.real(p.name)) for p in card.needs]
-            moves = any(real in changing for _, real in names)
-            if not moves and card.id in kept:
-                given = kept[card.id]
-            else:
-                taken = {}
-                for port, real in names:
-                    if real in values.held:
-                        taken[port.name] = values.held[real][1]
-                    elif port.optional:
-                        taken[port.name] = None
-                    else:
-                        raise ContractError(f"{card.id}: {port.name} has no value")
-                given = self.code[card.id](xp, **taken)
-                self.calls += 1
-                if not moves:
-                    kept[card.id] = given
-            for port in card.gives:
-                array = given.get(port.name)
-                if array is None:
-                    raise ContractError(f"{card.id} promised {port.name} and gave none")
-                if check:
-                    if array.ndim != 5:
-                        raise ContractError(f"{card.id}: {port.name} must keep all five axes")
-                    for axis, size in zip(ORDER, array.shape, strict=True):
-                        if axis not in port.axes and size != 1:
-                            raise ContractError(f"{card.id}: {port.name} changes by {axis}, which its card does not say")
-                    if array.dtype.kind == "f" and not np.isfinite(array).all():
-                        raise ContractError(f"{card.id}: {port.name} holds a value that is not a number")
-                values.held[port.name] = (port.axes, array)
-                if moves:
-                    changing.add(port.name)
+        cards = [c for c in self.stage("network") if some is None or c.id in some]
+        later = [c for c in cards if year and c.id in year.later]
+        for card in (c for c in cards if c not in later):
+            self._one(card, values, xp, kept, changing, check)
+            if year:
+                year.after(card, values, xp)
+        if year:
+            year.close(values, xp)
+        for card in later:
+            changing |= year.beside(card, values, changing, xp)
+            self._one(card, values, xp, kept, changing, check)
+
+    def _one(self, card, values: Values, xp, kept: dict, changing: set, check: bool) -> None:
+        names = [(p, values.real(p.name)) for p in card.needs]
+        moves = any(real in changing for _, real in names)
+        if not moves and card.id in kept:
+            given = kept[card.id]
+        else:
+            taken = {}
+            for port, real in names:
+                if real in values:
+                    taken[port.name] = values.get(real)[1]
+                elif port.optional:
+                    taken[port.name] = None
+                else:
+                    raise ContractError(f"{card.id}: {port.name} has no value")
+            given = self.code[card.id](xp, **taken)
+            self.calls += 1
+            if not moves:
+                kept[card.id] = given
+        for port in card.gives:
+            array = given.get(port.name)
+            if array is None:
+                raise ContractError(f"{card.id} promised {port.name} and gave none")
+            if check:
+                if array.ndim != 5:
+                    raise ContractError(f"{card.id}: {port.name} must keep all five axes")
+                for axis, size in zip(ORDER, array.shape, strict=True):
+                    if axis not in port.axes and size != 1:
+                        raise ContractError(f"{card.id}: {port.name} changes by {axis}, which its card does not say")
+                if array.dtype.kind == "f" and not np.isfinite(array).all():
+                    raise ContractError(f"{card.id}: {port.name} holds a value that is not a number")
+            values.held[port.name] = (port.axes, array)
+            if moves:
+                changing.add(port.name)
 
     def curves(self, values: Values, check: bool = False, core_jobs: dict | None = None) -> None:
         """The answer stage: arrays are scenario by warehouse count."""

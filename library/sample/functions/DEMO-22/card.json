@@ -1,0 +1,99 @@
+{
+ "id": "DEMO-22",
+ "name": "Goal: shortest distance to customers",
+ "does": "Looks for the network whose goods travel the least far on average, inside the promise and the budget.",
+ "group": "GOAL",
+ "family": "sample",
+ "stage": "network",
+ "version": "1.0.0",
+ "twin": "js",
+ "example_source": "worked by hand from the spec",
+ "needs": [
+  {
+   "name": "customer_km",
+   "axes": "so",
+   "unit": "km"
+  },
+  {
+   "name": "price",
+   "axes": "so",
+   "unit": "INR a year"
+  },
+  {
+   "name": "coverage",
+   "axes": "so",
+   "optional": true
+  },
+  {
+   "name": "promise_share",
+   "axes": "",
+   "optional": true
+  },
+  {
+   "name": "budget",
+   "axes": "",
+   "unit": "INR a year",
+   "optional": true
+  }
+ ],
+ "gives": [
+  {
+   "name": "objective",
+   "axes": "so"
+  },
+  {
+   "name": "hard_ok",
+   "axes": "so"
+  }
+ ],
+ "slot": "goal",
+ "when": "goal == 'closest'",
+ "draw": {
+  "customer_km": {
+   "range": [
+    20,
+    900
+   ]
+  },
+  "price": {
+   "range": [
+    10000000.0,
+    900000000.0
+   ]
+  },
+  "coverage": {
+   "maybe": 0.7,
+   "range": [
+    0,
+    1
+   ]
+  },
+  "promise_share": {
+   "maybe": 0.8,
+   "range": [
+    0.5,
+    1
+   ]
+  },
+  "budget": {
+   "maybe": 0.6,
+   "range": [
+    10000000.0,
+    900000000.0
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "customer_km": 180.5,
+   "price": 200000000.0,
+   "coverage": 0.8,
+   "promise_share": 0.7,
+   "budget": 300000000.0
+  },
+  "out": {
+   "objective": 180.5,
+   "hard_ok": 1
+  }
+ }
+}

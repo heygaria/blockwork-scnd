@@ -4,11 +4,14 @@ import hashlib
 import importlib.util
 import inspect
 import json
+import re
 import sys
 from pathlib import Path
 
 from blockwork_scnd.contract import Card, ContractError, read_card
 
+LOOK = ("name", "logo", "area", "accent", "on_accent", "new", "mark", "ink", "two", "three")  # two and three are the second and third chart colours
+COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
 SCOPES = ("one", "category", "hub", "truck", "node")
 _loaded: dict = {}
 
@@ -66,6 +69,9 @@ class Library:
         self.variables: dict[str, dict] = {}
         self.names: list[str] = []
         self.private = False
+        self.facts: dict = {}  # what a brief is taken to say when it is silent, for facts only this library's rules read
+        self.look: dict = {}  # a name, colours and a logo for the result page, when a library brings its own
+        self.words: dict[str, str] = {}  # plain words for the figures that pass between functions
         for folder in self.folders:
             about = folder / "library.json"
             if not about.exists():
@@ -73,6 +79,11 @@ class Library:
             info = json.loads(about.read_text(encoding="utf-8"))
             self.names.append(info["name"])
             self.private |= bool(info.get("private"))
+            self.facts = info.get("facts", {}) | self.facts
+            if not self.look and (folder / "look.json").exists():
+                self.look = check_look(json.loads((folder / "look.json").read_text(encoding="utf-8")), folder)
+            if (folder / "words.json").exists():
+                self.words = check_words(json.loads((folder / "words.json").read_text(encoding="utf-8")), folder) | self.words
             for path in sorted((folder / "functions").glob("*/card.json")):
                 card = read_card(path.parent)
                 if card.id in self.cards:
@@ -102,11 +113,29 @@ class Library:
         return self.cards[card.core].always if card.core else card.always
 
 
+def check_look(look: dict, folder: Path) -> dict:
+    """Colours are plain hex and a logo is an image inside the file, so a look can never carry code or reach outside."""
+    for name, value in look.items():
+        fine = isinstance(value, str) and (name == "name" or (name == "area" and value in ("m2", "sqft")) or (name == "logo" and value.startswith("data:image/")) or COLOUR.match(value))
+        if name not in LOOK or not fine:
+            raise ContractError(f"{folder.name}/look.json: {name} is not understood. It may hold {', '.join(LOOK)}; colours look like #1d5f8a, and area is m2 or sqft")
+    return look
+
+
+def check_words(words: dict, folder: Path) -> dict:
+    for name, said in words.items():
+        if not isinstance(said, str) or not 0 < len(said) <= 80:
+            raise ContractError(f"{folder.name}/words.json: {name} needs a few plain words, 80 letters at most")
+    return words
+
+
 def check_variable(name: str, row: dict) -> dict:
     """Every number an engine asks for says its unit, its range and what 'ignore' turns it into."""
     for key in ("label", "unit", "scope", "low", "expected", "high", "ignore", "ignore_means", "source", "grade"):
         if key not in row:
             raise ContractError(f"variable {name}: {key!r} is missing")
+    if row.get("every_size") and row["scope"] != "truck":
+        raise ContractError(f"variable {name}: every_size is for truck numbers only")
     if row["scope"] not in SCOPES:
         raise ContractError(f"variable {name}: scope must be one of {', '.join(SCOPES)}")
     if not row["low"] <= row["expected"] <= row["high"]:

@@ -1,6 +1,6 @@
 import { bars, el, limits, money, percent, table } from '../kit.js';
 
-const NAME = { freight: 'Freight', rent: 'Rent', handling: 'People and machines', fixed: 'Keeping sites open' };
+const NAME = { freight: 'Freight', rent: 'Rent', handling: 'People and machines', fixed: 'Keeping sites open', entry: 'City entry charges' };
 
 export default function fill(box, result) {
   const parts = Object.entries(result.answer.parts).filter(([, v]) => v != null);

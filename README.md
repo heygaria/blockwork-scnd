@@ -14,7 +14,7 @@ cd blockwork-scnd
 uv run scnd desk
 ```
 
-Your browser opens the desk. Set a password, press **Try the sample study**, and follow the four steps. The sample is a kettle maker with invented numbers.
+Your browser opens the desk. Set a password, press **Try the sample study**, and follow the four steps. The kettle maker is the simplest sample. The lantern maker shows a network that already runs, a calendar and a rule with a test. Every number in both is invented.
 
 ## How a study runs
 
@@ -27,7 +27,7 @@ Your browser opens the desk. Set a password, press **Try the sample study**, and
 | Count | The desk times your machine and shows the exact number of scenarios, network tests and minutes | `job.py` |
 | Run | One button. It uses every core but one, saves as it goes, and carries on after a stop | `execute.py` |
 | Result | One locked ZIP: the answer, the engine, its C and JavaScript twins, the sheet and every scenario | `pack.py`, `lock.py` |
-| View | The viewer unlocks the ZIP on its own page. The map comes first | `viewer/` |
+| View | The viewer unlocks the ZIP on its own page: the answer, switches whose every setting was run beforehand, before and after, the calendar, the margin and the map | `viewer/` |
 
 Disruptions such as floods, strikes and port queues live in the World Model (`world.py`), each with a likelihood and three levels: good, mid, worst.
 
@@ -35,9 +35,11 @@ Disruptions such as floods, strikes and port queues live in the World Model (`wo
 
 **A function** is a folder: `card.json`, `python.py` and a twin in C or JavaScript. The card says what it needs, what it gives, when it applies, and what happens when it is left out. The frame joins functions by the names on their cards. [How to write one](docs/functions.md).
 
+**A second source** for a number goes in with `uv run scnd rates <file>`. The sheet then shows both, and puts the ones more than 15% apart at the top for a person to settle.
+
 **A number** is a row in `variables.json`: its unit, its range, its source, and the value that means "ignore this".
 
-**A panel** is a row in `viewer/panels.json` and a file in `viewer/panels/`. The row names the parts of the result it draws. A result that lacks one is refused before it is locked.
+**A panel** is a row in `viewer/panels.json` and a file in `viewer/panels/`. The row names the parts of the result it draws. A result that lacks one is refused before it is locked. [The blocks that ship](docs/blocks.md).
 
 Your own functions stay in your own private repo. List that folder in `scnd.json` and the desk uses it in place of the sample:
 
@@ -67,6 +69,9 @@ It sees each function's description and general facts such as the goal and the i
 
 - Everything runs on the processor. Apple's graphics chip works in 32-bit numbers, which can round a pallet count the other way and flip a limit. `uv run scnd gpu <study>` measures both on your Mac.
 - Above 20,000 possible networks, a solver (HiGHS) picks the strongest ones to run.
+- The page has a switch for up to eight inputs. The rest stay at their expected level there, and still move in the full run.
+- In the sample library, the nearest warehouse by road serves each place.
+- Client view hides margins on a shared screen. The file still holds them, so send it only to people who may see everything.
 - The lock is as strong as its password. Studies on your own disk are plain files, so keep FileVault on.
 - PortWatch disruptions arrive with rough effects guessed from their alert level. Check them before switching one on.
 

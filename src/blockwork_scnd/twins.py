@@ -14,11 +14,11 @@ from pathlib import Path
 
 import numpy as np
 
-from blockwork_scnd.contract import ORDER, Card, ContractError
+from blockwork_scnd.contract import ORDER, SIZE, Card, ContractError
 from blockwork_scnd.library import load_code
 
-DIM_NAMES = "jimnzar"
-DEFAULT_DIMS = {"j": 1, "i": 1, "m": 1, "n": 3, "z": 4, "a": 3, "r": 2}
+DIM_NAMES = "jimnzarv"  # a C twin reads its sizes in this order, so a new axis goes at the end
+DEFAULT_DIMS = {"j": 1, "i": 1, "m": 1, "n": 3, "z": 4, "a": 3, "r": 2, "v": 3}
 TOLERANCE = 1e-9
 JS_RUNNER = """
 import { readFileSync } from 'node:fs';
@@ -108,7 +108,7 @@ def python_answers(card: Card, inputs: list[dict], uses: dict | None = None) -> 
                 axes = axes_of(card, port.axes)
                 if card.stage == "network":
                     sizes = dict(zip(axes, stack.shape[1:], strict=True))
-                    taken[port.name] = stack.reshape(len(places), *[sizes.get(a, 1) for a in ORDER[1:]])
+                    taken[port.name] = stack.reshape(len(places), *[sizes.get(a, 1) for a in (ORDER + SIZE if SIZE in axes else ORDER)[1:]])
                 else:
                     taken[port.name] = stack.reshape(len(places), -1)
             given = run(np, **taken, **extra)

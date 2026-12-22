@@ -13,7 +13,11 @@ GOALS = {
     "reach": "most customers inside the promise",
     "fastest": "shortest delivery time",
     "shortest": "least distance driven",
+    "closest": "shortest average distance to customers",
+    "closest-in-budget": "largest cut in distance the budget allows",
+    "freight-cut": "a new warehouse only when it cuts the freight to customers enough",
 }
+BESIDE_TODAY = ("closest-in-budget", "freight-cut")  # goals that weigh every network against the one running today
 LEVELS = ("low", "expected", "high")
 LEVEL_WEIGHTS = (0.3, 0.4, 0.3)  # low and high read as 1-in-10 ends (Swanson's rule)
 EVENT_LEVELS = ("off", "good", "mid", "worst")
@@ -26,7 +30,7 @@ SUPPLIED = {  # what the frame hands to any engine, with the axes of each
     "from_warehouse": "i", "to_warehouse": "i",
     "site_lat": "oj", "site_lon": "oj", "is_open": "oj", "n_sites": "o",
     "promise_hours": "", "promise_share": "", "budget": "", "today_cost": "", "today_distance": "",
-    "count_min": "", "count_max": "",
+    "count_min": "", "count_max": "", "is_today": "oj", "same_as_today": "o", "sales": "s", "known_km": "oji",
     "belt_lat": "z", "belt_lon": "z", "belt_allowed": "z", "belt_group": "z", "belt_kept": "z",
     "world_detour": "si", "world_delay_days": "s", "world_freight": "s", "world_wage": "s", "world_rent": "s",
     "world_speed": "s", "world_demand": "s",
@@ -52,6 +56,8 @@ def facts_of(case: dict) -> dict:
         "customers": sum(n["kind"] == "customer" for n in case["nodes"]),
         "explore": bool(case.get("explore")), "has_today": (case.get("today") or {}).get("cost") is not None,
         "has_orders": all(n.get("orders") for n in case["nodes"] if n["kind"] == "customer"),
+        "has_today_network": bool((case.get("today") or {}).get("hubs")), "has_calendar": bool(case.get("calendar")), "has_sales": bool(case.get("sales")),
+        "mixed_trucks": bool(case.get("mix_trucks")), "has_entry": any("entry_charge" in h.get("numbers", {}) for h in case["hubs"]),
         "holds_stock": True, "has_variability": False, "dock_model": False, "has_rates": True,
         "industry": "general", "region": "any", "temperature": "ambient",
     }
@@ -86,6 +92,7 @@ def check_case(case: dict) -> list[str]:
         problems.append("More hubs must stay than the largest count allows.")
     if not any(n["kind"] == "customer" for n in case["nodes"]):
         problems.append("The case has no customers.")
+    problems += check_today(case, ids) + check_calendar(case) + check_roads(case)
     for job in ("in", "out"):
         if not any(t["job"] == job for t in case["trucks"]):
             problems.append(f"The case has no truck for the {'inbound' if job == 'in' else 'outbound'} job.")
@@ -94,6 +101,68 @@ def check_case(case: dict) -> list[str]:
             problems.append(f"{node['name']} has an impossible position.")
         if node.get("trips", 0) <= 0:
             problems.append(f"{node['name']} has no trips a year.")
+    return problems
+
+
+def check_today(case: dict, ids: list) -> list[str]:
+    """Today's network, and the goals that need one to compare with."""
+    problems, hubs = [], (case.get("today") or {}).get("hubs") or []
+    if case["goal"] in BESIDE_TODAY and not hubs:
+        problems.append(f"The goal '{case['goal']}' compares with today's network. Name today's warehouses in today.hubs.")
+    for hub in hubs:
+        if hub not in ids:
+            problems.append(f"Today's warehouse {hub} is missing from the hub list.")
+    if hubs and not case["counts"].get("min", 1) <= len(hubs) <= case["counts"]["max"]:
+        problems.append(f"Today runs {len(hubs)} warehouses, outside the counts to test. Widen the counts, so staying as you are can be compared.")
+    belts = [h.get("belt", h["id"]) for h in case["hubs"] if h["id"] in hubs]
+    if len(set(belts)) < len(belts):
+        problems.append("Two of today's warehouses share a belt. Give each its own belt.")
+    if any(h not in hubs for h in case.get("must_keep", [])) and hubs:
+        problems.append("A warehouse that must stay is missing from today.hubs. Add it there.")
+    if case.get("sales") and not case["sales"].get("per_tonne", 0) > 0:
+        problems.append("The sales entry needs per_tonne: rupees of sales in one tonne.")
+    target = (case.get("sales") or {}).get("target")
+    if target is not None and not (isinstance(target, (int, float)) and 0 < target < 1):
+        problems.append("The sales target is a share of sales, such as 0.02 for 2%.")
+    return problems
+
+
+def check_roads(case: dict) -> list[str]:
+    """Road distances the brief already knows, by warehouse and then by place."""
+    hubs, nodes = {h["id"] for h in case["hubs"]}, {n["id"] for n in case["nodes"]}
+    for hub, known in (case.get("roads") or {}).items():
+        if hub not in hubs:
+            return [f"The roads list names {hub}, which is missing from the hub list."]
+        for node, km in known.items():
+            if node not in nodes:
+                return [f"The roads list goes from {hub} to {node}, which is missing from the customers and sources."]
+            if not (isinstance(km, (int, float)) and km > 0):
+                return [f"The road from {hub} to {node} needs its length in km."]
+    return []
+
+
+def check_calendar(case: dict) -> list[str]:
+    """Month types that add to one year, each with effects the World Model knows."""
+    problems, months = [], case.get("calendar") or []
+    if not months:
+        return []
+    for month in months:
+        lost = [k for k in ("id", "name", "months") if k not in month]
+        if lost:
+            return [f"A month type in the calendar has no {lost[0]}."]
+        for effect, value in month.get("effects", {}).items():
+            if effect not in EFFECTS:
+                problems.append(f"{month['name']}: {effect} is no known effect. Use {', '.join(EFFECTS)}.")
+            elif not isinstance(value, (int, float)) or value < 0:
+                problems.append(f"{month['name']}: {effect} needs one number from 0.")
+        if month["months"] <= 0:
+            problems.append(f"{month['name']} needs at least part of a month.")
+    if len({m["id"] for m in months}) < len(months):
+        problems.append("Two month types in the calendar share an id.")
+    if abs(sum(m["months"] for m in months) - 12) > 1e-6:
+        problems.append(f"The calendar's month types add to {sum(m['months'] for m in months):g} months. They must add to 12.")
+    if case.get("space_paid", "peak") not in ("peak", "used"):
+        problems.append("space_paid is either peak (rent for the busiest month all year) or used (rent for each month's own space).")
     return problems
 
 
@@ -109,6 +178,18 @@ class Model:
         self.hubs = [h for h in case["hubs"] if ("hub", h["id"]) not in cut]
         self.trucks = [t for t in case["trucks"] if ("truck", t["id"]) not in cut]
         self.nodes, self.categories = case["nodes"], case["categories"]
+        self.months = case.get("calendar") or []
+        self.month_share = np.array([m["months"] for m in self.months] or [12.0]) / 12.0
+        self.mixed = bool(case.get("mix_trucks"))  # one fleet of every size, in place of one size per network
+        known = {m["id"] for m in self.months}
+        for event in self.events:
+            named = event.get("applies", {}).get("months")
+            if named and not known & set(named):
+                raise ContractError(f"{event['name']} happens in {', '.join(named)}, and the brief's calendar has no such month type. Add it, or leave that disruption out.")
+        self.today = [h for h in (case.get("today") or {}).get("hubs") or []]
+        gone = [h for h in self.today if h not in {x["id"] for x in self.hubs}]
+        if gone:
+            raise ContractError(f"Today's network runs {', '.join(gone)}, and the sheet ignores it. Set it back to Use.")
         lost = [h for h in case.get("must_keep", []) if h not in {x["id"] for x in self.hubs}]
         if lost:
             raise ContractError(f"The brief keeps {', '.join(lost)}, and the sheet ignores it. Change one of them.")
@@ -164,8 +245,7 @@ class Model:
         ids = [h["id"] for h in self.hubs]
         keep = {ids.index(h) for h in self.case.get("must_keep", [])}
         belts = [h.get("belt", h["id"]) for h in self.hubs]
-        outs = [k for k, t in enumerate(self.trucks) if t["job"] == "out"]
-        ins = [k for k, t in enumerate(self.trucks) if t["job"] == "in"]
+        outs, ins = self.truck_choices()
         rows = []
         for n in range(max(low, len(keep)), high + 1):
             for combo in itertools.combinations(range(len(ids)), n):
@@ -178,6 +258,21 @@ class Model:
         if not rows:
             raise ContractError("No network fits: the counts, the must-keep hubs and the hub list disagree.")
         return self.pack_networks(rows)
+
+    def truck_choices(self) -> tuple[list, list]:
+        """Truck sizes a network may pick. A mixed fleet uses every size on every route, so it leaves nothing to pick."""
+        found = [[k for k, t in enumerate(self.trucks) if t["job"] == job] for job in ("out", "in")]
+        return tuple(rows[:1] if self.mixed else rows for rows in found)
+
+    def today_row(self, networks: dict) -> int | None:
+        """Where today's own network sits among these, or None."""
+        if not self.today:
+            return None
+        ids = [h["id"] for h in self.hubs]
+        mine, (outs, ins) = sorted(ids.index(h) for h in self.today), self.truck_choices()
+        want = np.array(mine + [-1] * (networks["site"].shape[1] - len(mine)))
+        hit = np.flatnonzero((networks["site"] == want).all(1) & (networks["out"] == outs[0]) & (networks["in"] == ins[0])) if len(want) == networks["site"].shape[1] else []
+        return int(hit[0]) if len(hit) else None
 
     def pack_networks(self, rows: list) -> dict:
         rows = sorted(set(rows), key=lambda r: (len(r[0]), r))
@@ -207,7 +302,8 @@ class Model:
             for n in range(high, 0, -1):
                 ways[n] += ways[n - 1] * size
         total = sum(ways[n - len(kept_belts)] for n in range(max(low, len(kept_belts)), high + 1))
-        return total * sum(t["job"] == "out" for t in self.trucks) * sum(t["job"] == "in" for t in self.trucks)
+        outs, ins = self.truck_choices()
+        return total * len(outs) * len(ins)
 
     # --- Scenarios ----------------------------------------------------------------------------------------
 
@@ -302,15 +398,29 @@ class Model:
         return out
 
     def world(self, scenarios: dict) -> dict:
-        """What the disruptions do in each scenario. Effects of several disruptions multiply; days add."""
-        states = scenarios["events"]
-        size, out = len(states), {}
+        """What the disruptions and the calendar do. Effects multiply; days add.
+
+        With a calendar each scenario holds one row per month type, side by side, and the frame averages them into a year."""
+        states, months = scenarios["events"], self.months or [{}]
+        each = len(months)
+        size, out = len(states) * each, {}
+        month = np.tile(np.arange(each), len(states))
+        steady = self.case.get("rates_then", {})  # today's rates as a share of the planned ones, for the look back at today
         for effect, neutral in EFFECTS.items():
-            total = np.full((size, len(self.nodes)) if effect == "detour" else (size,), neutral)
+            total = np.full((size, len(self.nodes)) if effect == "detour" else (size,), float(steady.get(effect, neutral)))
+            for t, kind in enumerate(months):
+                value = kind.get("effects", {}).get(effect, neutral)
+                if effect == "detour":
+                    total[np.ix_(month == t, self._touched(kind))] *= value
+                else:
+                    total[month == t] = total[month == t] + value if effect == "delay_days" else total[month == t] * value
             for k, event in enumerate(self.events):
                 if effect not in event["effects"]:
                     continue
-                values = np.array([neutral, *event["effects"][effect]])[states[:, k]]
+                values = np.repeat(np.array([neutral, *event["effects"][effect]])[states[:, k]], each)
+                named = event.get("applies", {}).get("months")
+                if named:
+                    values = np.where(np.isin(month, [t for t, kind in enumerate(months) if kind.get("id") in named]), values, neutral)
                 if effect == "detour":
                     touched = self._touched(event)
                     total[:, touched] *= values[:, None]
@@ -321,6 +431,10 @@ class Model:
             name = f"world_{effect}"
             out[name] = total[:1] if (total == total[:1]).all() else total
         return out
+
+    def in_a_year(self, array: np.ndarray) -> np.ndarray:
+        """One scenario's months, averaged into its year."""
+        return array[0] if len(array) == 1 else np.tensordot(self.month_share, array, axes=(0, 0))
 
     def _touched(self, event: dict) -> np.ndarray:
         where = event.get("applies", {})
@@ -356,6 +470,14 @@ class Model:
                 out[name] = np.float64(value)
         return out
 
+    def tonnes(self) -> float:
+        """Tonnes a year to customers, before any disruption."""
+        fixed = self.fixed()
+        return float((fixed["volume"].sum(1) * fixed["is_customer"]).sum())
+
+    def sales(self) -> float:
+        return self.tonnes() * float((self.case.get("sales") or {}).get("per_tonne", 0.0))
+
     def wide(self, networks: dict, scenarios: dict) -> Values:
         """The network stage's inputs, all with five axes."""
         values = Values()
@@ -364,15 +486,31 @@ class Model:
         safe = np.where(is_open, site, 0)
         for name, array in self.fixed().items():
             values.put(name, SUPPLIED[name], full(np.asarray(array), SUPPLIED[name]))
+        if self.case.get("roads"):
+            roads = np.zeros((len(self.hubs), len(self.nodes)))  # 0 means nobody has measured this one
+            for h, hub in enumerate(self.hubs):
+                for i, node in enumerate(self.nodes):
+                    roads[h, i] = self.case["roads"].get(hub["id"], {}).get(node["id"], 0.0)
+            values.put("known_km", "oji", full(roads[safe] * is_open[:, :, None], "oji"))
         lat, lon = (np.array([h[k] for h in self.hubs], float) for k in ("lat", "lon"))
         for name, array in (("site_lat", lat[safe]), ("site_lon", lon[safe]), ("is_open", is_open.astype(float))):
             values.put(name, "oj", full(array, "oj"))
         values.put("n_sites", "o", full(networks["n"].astype(float), "o"))
-        for name, array in self.world(scenarios).items():
+        values.put("is_today", "oj", full(np.isin(site, [k for k, h in enumerate(self.hubs) if h["id"] in self.today]).astype(float) * is_open, "oj"))
+        same = np.zeros(len(networks["n"]))
+        if (row := self.today_row(networks)) is not None:
+            same[(site == site[row]).all(1)] = 1.0
+        values.put("same_as_today", "o", full(same, "o"))
+        world, each = self.world(scenarios), len(self.month_share)
+        for name, array in world.items():
             axes = "si" if name == "world_detour" else "s"
             values.put(name, axes, full(array, axes))
+        if self.case.get("sales"):
+            values.put("sales", "s", full(self.sales() * world["world_demand"], "s"))
         for name, array in self.numbers(scenarios).items():
             spec = self.specs[name]
+            if each > 1 and len(array) > 1:  # one row for each month type of each scenario
+                array = np.repeat(array, each, axis=0)
             if spec["scope"] == "one":
                 shaped, axes = array[:, 0], "s"
             elif spec["scope"] == "category":
@@ -381,6 +519,8 @@ class Model:
                 shaped, axes = array, "si"
             elif spec["scope"] == "hub":
                 shaped, axes = array[:, safe], "soj"
+            elif spec.get("every_size"):
+                shaped, axes = array, "sv"
             else:
                 ids = self.items(spec)
                 place = np.array([ids.index(t["id"]) if t["id"] in ids else 0 for t in self.trucks])

@@ -20,6 +20,8 @@ AXES = {
     "m": "goods category",
 }
 ORDER = "sojim"
+SIZE = "v"  # truck size: a sixth axis, held only by numbers that list a whole fleet
+BESIDE = ("asis_", "lowest_")  # a value of today's network, or of the cheapest network that qualifies
 
 STAGES = {
     "tool": "never run on its own; other functions call it",
@@ -29,7 +31,7 @@ STAGES = {
     "answer": "for every scenario, across warehouse counts; arrays are scenario by count",
     "report": "for the named endings only; arrays hold only the axes the card names",
 }
-FREE_AXES = {"n": "warehouse count", "z": "belt in the catalogue", "r": "restart", "a": "any list"}
+FREE_AXES = {"v": "truck size", "n": "warehouse count", "z": "belt in the catalogue", "r": "restart", "a": "any list"}
 ID = re.compile(r"^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-\d{2}[a-z]?(@[a-z0-9-]+)?$")
 NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 TWINS = ("c", "js")
@@ -46,6 +48,12 @@ class Port:
     axes: str = ""
     unit: str = ""
     optional: bool = False
+    label: str = ""  # plain words for the result page
+
+
+def base_name(name: str) -> str:
+    """The value a name refers to, without the prefix that says whose it is."""
+    return next((name.removeprefix(p) for p in ("by_count_", *BESIDE) if name.startswith(p)), name)
 
 
 @dataclass(frozen=True)
@@ -91,7 +99,7 @@ class Card:
 def _ports(where: str, rows, kind: str) -> tuple:
     out, seen = [], set()
     for row in rows:
-        port = Port(row["name"], row.get("axes", ""), row.get("unit", ""), bool(row.get("optional", False)))
+        port = Port(row["name"], row.get("axes", ""), row.get("unit", ""), bool(row.get("optional", False)), row.get("label", ""))
         if not NAME.match(port.name):
             raise ContractError(f"{where}: {kind} name {port.name!r} must be small letters, digits and underscores")
         if port.name in seen:

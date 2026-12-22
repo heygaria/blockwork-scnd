@@ -1,11 +1,11 @@
 {
  "id": "DEMO-14",
  "name": "Yearly price",
- "does": "Adds the four costs and the margin, and states how far the total could be off.",
+ "does": "Adds the four costs and the margin, passes city entry charges on at cost, and states how far the total could be off.",
  "family": "sample",
  "group": "COST",
  "stage": "network",
- "version": "1.0.0",
+ "version": "1.1.0",
  "needs": [
   {
    "name": "cost_freight",
@@ -34,6 +34,12 @@
   {
    "name": "cost_doubt",
    "axes": "s"
+  },
+  {
+   "name": "cost_entry",
+   "axes": "so",
+   "unit": "INR a year",
+   "optional": true
   }
  ],
  "gives": [
@@ -84,6 +90,13 @@
    "range": [
     0.0,
     0.3
+   ]
+  },
+  "cost_entry": {
+   "maybe": 0.6,
+   "range": [
+    0,
+    5000000.0
    ]
   }
  },

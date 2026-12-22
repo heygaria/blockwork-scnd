@@ -91,7 +91,7 @@ console.log(JSON.stringify({ good, wrong: await open(body, 'not it at all'), ben
 def test_every_panel_has_its_brick(finished):
     viewer = frame_folder("viewer")
     panels = json.loads((viewer / "panels.json").read_text())
-    assert panels[0]["id"] == "answer", "the map comes first"
+    assert len({p["id"] for p in panels}) == len(panels) and all(p.get("spot", "more") in ("top", "bar", "cards", "side", "tab", "more") for p in panels)
     for panel in panels:
         assert (viewer / "panels" / f"{panel['id']}.js").exists(), panel["id"]
     result = pack.open_view(finished["zip"], PASSWORD)

@@ -1,0 +1,270 @@
+{
+ "id": "DEMO-19",
+ "name": "Mixed trucks on each route",
+ "does": "Fills one truck size on every route and sends what is left on the cheapest truck that can carry it, trying every size.",
+ "group": "FREIGHT",
+ "family": "sample",
+ "stage": "network",
+ "version": "1.0.0",
+ "twin": "js",
+ "example_source": "worked by hand from the spec",
+ "needs": [
+  {
+   "name": "serve_km",
+   "axes": "soi",
+   "unit": "km"
+  },
+  {
+   "name": "volume_now",
+   "axes": "sim",
+   "unit": "tonnes a year"
+  },
+  {
+   "name": "is_customer",
+   "axes": "i"
+  },
+  {
+   "name": "fleet_out_start",
+   "axes": "sv",
+   "unit": "INR a trip"
+  },
+  {
+   "name": "fleet_out_km",
+   "axes": "sv",
+   "unit": "INR a km"
+  },
+  {
+   "name": "fleet_out_min",
+   "axes": "sv",
+   "unit": "INR a trip"
+  },
+  {
+   "name": "fleet_out_load",
+   "axes": "sv",
+   "unit": "tonnes"
+  },
+  {
+   "name": "fleet_in_start",
+   "axes": "sv",
+   "unit": "INR a trip"
+  },
+  {
+   "name": "fleet_in_km",
+   "axes": "sv",
+   "unit": "INR a km"
+  },
+  {
+   "name": "fleet_in_min",
+   "axes": "sv",
+   "unit": "INR a trip"
+  },
+  {
+   "name": "fleet_in_load",
+   "axes": "sv",
+   "unit": "tonnes"
+  },
+  {
+   "name": "truck_fill",
+   "axes": "s",
+   "unit": "share"
+  },
+  {
+   "name": "freight_deal",
+   "axes": "s",
+   "unit": "share"
+  },
+  {
+   "name": "world_freight",
+   "axes": "s",
+   "unit": "times"
+  }
+ ],
+ "gives": [
+  {
+   "name": "lane_cost",
+   "axes": "soi",
+   "unit": "INR a year"
+  },
+  {
+   "name": "lane_trips",
+   "axes": "soi",
+   "unit": "trips a year"
+  }
+ ],
+ "slot": "freight",
+ "when": "mixed_trucks == True",
+ "dims": {
+  "i": 3,
+  "m": 2,
+  "v": 3
+ },
+ "draw": {
+  "serve_km": {
+   "range": [
+    5,
+    900
+   ]
+  },
+  "volume_now": {
+   "range": [
+    0,
+    900
+   ]
+  },
+  "is_customer": {
+   "whole": [
+    0,
+    1
+   ]
+  },
+  "fleet_out_start": {
+   "range": [
+    300,
+    3000
+   ]
+  },
+  "fleet_out_km": {
+   "range": [
+    15,
+    90
+   ]
+  },
+  "fleet_out_min": {
+   "range": [
+    1000,
+    6000
+   ]
+  },
+  "fleet_out_load": {
+   "range": [
+    0.75,
+    20
+   ]
+  },
+  "fleet_in_start": {
+   "range": [
+    300,
+    3000
+   ]
+  },
+  "fleet_in_km": {
+   "range": [
+    15,
+    90
+   ]
+  },
+  "fleet_in_min": {
+   "range": [
+    1000,
+    6000
+   ]
+  },
+  "fleet_in_load": {
+   "range": [
+    0.75,
+    20
+   ]
+  },
+  "truck_fill": {
+   "range": [
+    0.7,
+    1
+   ]
+  },
+  "freight_deal": {
+   "range": [
+    0.8,
+    1
+   ]
+  },
+  "world_freight": {
+   "range": [
+    0.8,
+    1.5
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "serve_km": [
+    100,
+    100,
+    200
+   ],
+   "volume_now": [
+    [
+     100,
+     20
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     200,
+     40
+    ]
+   ],
+   "is_customer": [
+    1,
+    1,
+    0
+   ],
+   "fleet_out_start": [
+    500,
+    1000,
+    2000
+   ],
+   "fleet_out_km": [
+    20,
+    40,
+    60
+   ],
+   "fleet_out_min": [
+    1000,
+    3000,
+    9000
+   ],
+   "fleet_out_load": [
+    1,
+    4,
+    9
+   ],
+   "fleet_in_start": [
+    500,
+    1000,
+    2000
+   ],
+   "fleet_in_km": [
+    20,
+    40,
+    60
+   ],
+   "fleet_in_min": [
+    1000,
+    3000,
+    9000
+   ],
+   "fleet_in_load": [
+    1,
+    4,
+    9
+   ],
+   "truck_fill": 1,
+   "freight_deal": 0.9,
+   "world_freight": 1
+  },
+  "out": {
+   "lane_cost": [
+    124200,
+    0,
+    399600
+   ],
+   "lane_trips": [
+    24,
+    0,
+    36
+   ]
+  }
+ }
+}

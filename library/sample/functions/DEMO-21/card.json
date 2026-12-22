@@ -1,0 +1,152 @@
+{
+ "id": "DEMO-21",
+ "name": "Distance, and what is new",
+ "does": "Measures how far an average tonne travels to its customer, the freight paid for it, and the share that runs through a new warehouse.",
+ "group": "NETWORK",
+ "family": "sample",
+ "stage": "network",
+ "version": "1.0.0",
+ "twin": "js",
+ "example_source": "worked by hand from the spec",
+ "needs": [
+  {
+   "name": "serve_km",
+   "axes": "soi",
+   "unit": "km"
+  },
+  {
+   "name": "volume_now",
+   "axes": "sim",
+   "unit": "tonnes a year"
+  },
+  {
+   "name": "is_customer",
+   "axes": "i"
+  },
+  {
+   "name": "lane_cost",
+   "axes": "soi",
+   "unit": "INR a year"
+  },
+  {
+   "name": "site_volume",
+   "axes": "sojm",
+   "unit": "tonnes a year"
+  },
+  {
+   "name": "is_today",
+   "axes": "oj"
+  }
+ ],
+ "gives": [
+  {
+   "name": "customer_km",
+   "axes": "so",
+   "unit": "km"
+  },
+  {
+   "name": "freight_out",
+   "axes": "so",
+   "unit": "INR a year"
+  },
+  {
+   "name": "new_share",
+   "axes": "so",
+   "unit": "share"
+  }
+ ],
+ "dims": {
+  "i": 3,
+  "j": 2,
+  "m": 2
+ },
+ "draw": {
+  "serve_km": {
+   "range": [
+    5,
+    1500
+   ]
+  },
+  "volume_now": {
+   "range": [
+    1,
+    900
+   ]
+  },
+  "is_customer": {
+   "pick": [
+    1
+   ]
+  },
+  "lane_cost": {
+   "range": [
+    0,
+    9000000.0
+   ]
+  },
+  "site_volume": {
+   "range": [
+    0,
+    9000
+   ]
+  },
+  "is_today": {
+   "whole": [
+    0,
+    1
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "serve_km": [
+    100,
+    300,
+    50
+   ],
+   "volume_now": [
+    [
+     10,
+     20
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     90,
+     9
+    ]
+   ],
+   "is_customer": [
+    1,
+    1,
+    0
+   ],
+   "lane_cost": [
+    1000,
+    2000,
+    9000
+   ],
+   "site_volume": [
+    [
+     30,
+     0
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "is_today": [
+    1,
+    0
+   ]
+  },
+  "out": {
+   "customer_km": 150,
+   "freight_out": 3000,
+   "new_share": 0.25
+  }
+ }
+}

@@ -34,7 +34,7 @@ def change(folder, **fields):
 def test_shipped_library_keeps_every_promise():
     result = check_library(Library([SAMPLE, WORLD]), 100)
     assert result["problems"] == [] and result["skipped"] == {}
-    assert result["twins"] == result["functions"] == 26
+    assert result["twins"] == result["functions"] == 33
 
 
 @pytest.mark.parametrize(("name", "old", "new"), [("DEMO-06", "365", "360"), ("DEMO-01", "6371.0", "6371.1")])
@@ -108,7 +108,7 @@ def test_five_thousand_variants(copy):
     made = assemble(library, facts_of(CASE), supplied(CASE), RuleChooser(), 20)
     took = time.perf_counter() - began
     used = {f for e in made["engines"] for f in e.functions if "@" in f}
-    assert len(library.cards) == 5026 and used == {"DEMO-08@v0"}, "only the variant whose tag fits may be used"
+    assert len(library.cards) == 5033 and used == {"DEMO-08@v0"}, "only the variant whose tag fits may be used"
     assert took < 20, f"{took:.1f} s"
 
 

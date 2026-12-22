@@ -1,0 +1,67 @@
+{
+ "id": "DEMO-23",
+ "name": "Test: enough volume moves",
+ "does": "A new warehouse qualifies when at least the asked share of all tonnes runs through it.",
+ "group": "TEST",
+ "family": "sample",
+ "stage": "network",
+ "version": "1.0.0",
+ "twin": "js",
+ "example_source": "worked by hand from the spec",
+ "needs": [
+  {
+   "name": "new_share",
+   "axes": "so",
+   "unit": "share"
+  },
+  {
+   "name": "least_new_share",
+   "axes": "s",
+   "unit": "share"
+  }
+ ],
+ "gives": [
+  {
+   "name": "qualifies",
+   "axes": "so"
+  },
+  {
+   "name": "test_value",
+   "axes": "so",
+   "unit": "share",
+   "label": "Volume through the new warehouse"
+  },
+  {
+   "name": "test_need",
+   "axes": "s",
+   "unit": "share"
+  }
+ ],
+ "slot": "test",
+ "when": "goal == 'closest-in-budget'",
+ "draw": {
+  "new_share": {
+   "range": [
+    0,
+    1
+   ]
+  },
+  "least_new_share": {
+   "range": [
+    0,
+    0.6
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "new_share": 0.3,
+   "least_new_share": 0.25
+  },
+  "out": {
+   "qualifies": 1,
+   "test_value": 0.3,
+   "test_need": 0.25
+  }
+ }
+}

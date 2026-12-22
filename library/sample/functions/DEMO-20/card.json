@@ -1,0 +1,82 @@
+{
+ "id": "DEMO-20",
+ "name": "City entry charge",
+ "does": "Charges each truck that enters a city with a toll or a green cess, by the tonnes that warehouse takes in.",
+ "group": "COST",
+ "family": "sample",
+ "stage": "network",
+ "version": "1.0.0",
+ "twin": "js",
+ "example_source": "worked by hand from the spec",
+ "needs": [
+  {
+   "name": "site_volume",
+   "axes": "sojm",
+   "unit": "tonnes a year"
+  },
+  {
+   "name": "entry_charge",
+   "axes": "soj",
+   "unit": "INR a truck"
+  },
+  {
+   "name": "entry_load",
+   "axes": "s",
+   "unit": "tonnes"
+  }
+ ],
+ "gives": [
+  {
+   "name": "cost_entry",
+   "axes": "so",
+   "unit": "INR a year"
+  }
+ ],
+ "when": "has_entry == True",
+ "dims": {
+  "j": 2,
+  "m": 2
+ },
+ "draw": {
+  "site_volume": {
+   "range": [
+    0,
+    9000
+   ]
+  },
+  "entry_charge": {
+   "range": [
+    0,
+    6000
+   ]
+  },
+  "entry_load": {
+   "range": [
+    4,
+    20
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "site_volume": [
+    [
+     900,
+     900
+    ],
+    [
+     450,
+     0
+    ]
+   ],
+   "entry_charge": [
+    2000,
+    0
+   ],
+   "entry_load": 9
+  },
+  "out": {
+   "cost_entry": 400000
+  }
+ }
+}

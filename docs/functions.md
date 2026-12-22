@@ -4,9 +4,11 @@ One folder per function, named by its ID, inside `functions/` of a library.
 
 ```
 library/mine/
-  library.json          {"name": "...", "about": "...", "private": true}
+  library.json          {"name": "...", "about": "...", "private": true}; "facts" may hold what a silent brief is taken to say
   variables.json        every number the functions may ask for
   events.json           starting disruptions (optional)
+  words.json            plain words for values that pass between functions (optional)
+  look.json             your name, logo and colours on the result page (optional)
   cases/                sample studies (optional)
   functions/DEMO-08/
     card.json           the contract
@@ -38,7 +40,7 @@ library/mine/
 | Field | Means |
 | --- | --- |
 | `needs`, `gives` | Values by name. Another function, the sheet or the frame feeds each need of the same name |
-| `axes` | What a value varies by: `s` scenario, `o` network, `j` warehouse slot, `i` place, `m` category |
+| `axes` | What a value varies by: `s` scenario, `o` network, `j` warehouse slot, `i` place, `m` category, `v` truck size |
 | `stage` | When it runs: `place`, `refine`, `network`, `answer`, `report`, or `tool` for one that others call |
 | `slot` | Functions sharing a slot are alternatives. An engine carries exactly one |
 | `always: false` | An engine may leave it out. `when_off` names what stands in for each output |
@@ -63,10 +65,20 @@ def run(xp, stock, peak_factor):
 Write it from the spec, without looking at the Python. In Claude Code, `/scnd-function` hands it to a fresh session for you. A variant reuses its core's twin while the formula is the same, so `twin` may be `null` on a variant.
 
 - **JavaScript:** `export function run(v, dims)` returns `{ name: value }`. One trial is one scenario and one network, so `s` and `o` fall away.
-- **C:** `void run(const double *const *in, double *const *out, const int *dims)`. Inputs and outputs follow the card's order, flat, first axis slowest. `dims` holds `j i m n z a r`. An absent optional input is `NULL`.
+- **C:** `void run(const double *const *in, double *const *out, const int *dims)`. Inputs and outputs follow the card's order, flat, first axis slowest. `dims` holds `j i m n z a r v`. An absent optional input is `NULL`.
 
 Then `uv run scnd check`.
 
 ## What an engine must give
 
-Whatever the library, an engine ends with these names: `price`, `objective` (lowest is best), `hard_ok`, `area_site`, `n_star` and `tie`. The viewer also reads `cost_freight`, `cost_rent`, `cost_handling`, `cost_fixed` and `coverage` when they exist.
+Whatever the library, an engine ends with these names: `price`, `objective` (lowest is best), `hard_ok`, `area_site`, `n_star` and `tie`. The result page reads more names when they exist: [the blocks](blocks.md) lists them.
+
+## Months, neighbours and truck sizes
+
+**Months.** With a calendar in the brief, functions in the `network` stage run once for each kind of month, with that month's volumes written as if they lasted all year. The frame then averages a year. A name ending in `_ok` takes the worst month, and a one-off sum in plain `INR` takes the largest. A function needs no code for any of this.
+
+**Neighbours.** A need may start with `asis_` or `lowest_`. `asis_price` is the price of today's network in the same scenario. `lowest_price` is the price of the cheapest network that `qualifies`, or of today's when none does. Functions that read a neighbour, or the price itself, run once the year is complete.
+
+**Truck sizes.** A truck number marked `"every_size": true` in `variables.json` reaches a function with a sixth axis, `v`, one entry for each truck of that job.
+
+**Tests and rules.** A rule that needs a new warehouse to earn its place gives `qualifies`, `test_value` and `test_need`. DEMO-22 to DEMO-25 in the sample library are four small examples, and `library/sample/spec-0.2.md` is the page they were written from.

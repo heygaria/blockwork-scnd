@@ -5,7 +5,7 @@
  "family": "sample",
  "group": "FREIGHT",
  "stage": "network",
- "version": "1.0.0",
+ "version": "1.1.0",
  "needs": [
   {
    "name": "serve_km",
@@ -125,5 +125,6 @@
    ]
   }
  },
- "example_source": "recorded from the first tested version"
+ "example_source": "recorded from the first tested version",
+ "when": "mixed_trucks == False"
 }

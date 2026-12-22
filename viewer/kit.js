@@ -13,6 +13,9 @@ export function el(tag, options = {}, ...children) {
   return node;
 }
 
+// Puts new children in place of the old, leaving out the ones that are missing.
+export const put = (node, ...children) => node.replaceChildren(...children.flat().filter((c) => c != null && c !== false));
+
 export function draw(tag, options = {}, ...children) {
   const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [name, value] of Object.entries(options)) node.setAttribute(name, value);
@@ -39,6 +42,32 @@ export function percent(value) {
   if (p > 0 && p < 0.1) return 'under 0.1%';
   if (p < 100 && p > 99.9) return 'over 99.9%';
   return `${Number(p.toFixed(p >= 10 && Math.abs(p - Math.round(p)) < 0.05 ? 0 : 1))}%`;
+}
+
+// Space, in the unit the library's look asks for.
+let square = 'm2';
+export const measureIn = (unit) => { square = unit ?? 'm2'; };
+export const area = (value) => (value == null ? 'unknown' : square === 'sqft' ? `${whole.format(value * 10.7639)} sq ft` : `${whole.format(value)} m²`);
+
+// Money for one kilogram, from money for one tonne.
+export const perKilo = (value) => (value == null ? 'unknown' : `₹${(value / 1000).toFixed(2)}`);
+
+// A change against something, always with its sign.
+export const change = (value, say) => (value == null ? '' : `${value > 0 ? '+' : value < 0 ? '−' : ''}${say(Math.abs(value))}`);
+
+// A figure with its unit, as people write them: ₹1,200 a year, 35 m².
+export function figure(value, unit = '') {
+  if (value == null) return 'unknown';
+  if (unit === 'share') return percent(value);
+  const [size, sign] = [Math.abs(value), value < 0 ? '−' : ''];
+  const digits = size >= 1000 ? whole.format(size) : String(Number(size.toPrecision(4)));
+  return unit.startsWith('INR') ? `${sign}₹${digits}` : sign + digits;
+}
+export const unitWords = (unit = '') => (['share', 'times'].includes(unit) ? '' : unit.replace(/^INR ?/, '').replaceAll('m2', 'm²').replaceAll('m3', 'm³'));
+
+// A row of choices with one pressed.
+export function segments(choices, on, pick, label) {
+  return el('div', { class: 'segments', role: 'group', 'aria-label': label }, choices.map((words, k) => el('button', { type: 'button', 'aria-pressed': String(k === on), onclick: () => pick(k) }, words)));
 }
 
 // A count of anything, with the grammar right: 1 hub, 3 hubs.

@@ -75,8 +75,7 @@ def pool(job, most: int, seed: int = 7, worlds: int = WORLDS) -> dict:
     if worlds:
         drawn = model.sample(worlds, seed)
         scenarios += [{k: (None if v is None else v[w:w + 1]) for k, v in drawn.items()} for w in range(worlds)]
-    outs = [k for k, t in enumerate(model.trucks) if t["job"] == "out"]
-    inns = [k for k, t in enumerate(model.trucks) if t["job"] == "in"]
+    outs, inns = model.truck_choices()
     found: dict = {}
     for scenario in scenarios:
         cost = lines(job, scenario, outs[0], inns[0])
@@ -87,6 +86,9 @@ def pool(job, most: int, seed: int = 7, worlds: int = WORLDS) -> dict:
                     found[tuple(sites)] = found.get(tuple(sites), 0) + 1
     ranked = sorted(found, key=lambda s: (-found[s], s))
     sets = dict.fromkeys(ranked)
+    if model.today:  # today's network is always worth a run: the goals compare with it
+        ids = [h["id"] for h in model.hubs]
+        sets.setdefault(tuple(sorted(ids.index(h) for h in model.today)))
     belts = [h.get("belt", h["id"]) for h in model.hubs]
     keep = {k for k, h in enumerate(model.hubs) if h["id"] in set(model.case.get("must_keep", []))}
     room = most // (len(outs) * len(inns))

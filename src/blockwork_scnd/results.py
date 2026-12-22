@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from blockwork_scnd import blocks
 from blockwork_scnd.contract import SPOT, rule_holds
 from blockwork_scnd.model import EVENT_LEVELS, GOALS
 from blockwork_scnd.runtime import Values
@@ -22,8 +23,9 @@ def one_network(job, networks: dict, k: int) -> dict:
 
 def describe(job, networks: dict, k: int) -> dict:
     hubs = [job.model.hubs[h] for h in networks["site"][k] if h >= 0]
+    mixed = {side: f"{sum(t['job'] == side for t in job.model.trucks)} sizes mixed" for side in ("out", "in")} if job.model.mixed else {}
     return {"hubs": [h["id"] for h in hubs], "names": [hub_name(h) for h in hubs], "count": len(hubs),
-            "truck_out": job.model.trucks[networks["out"][k]]["name"], "truck_in": job.model.trucks[networks["in"][k]]["name"]}
+            "truck_out": mixed.get("out") or job.model.trucks[networks["out"][k]]["name"], "truck_in": mixed.get("in") or job.model.trucks[networks["in"][k]]["name"]}
 
 
 def hub_name(hub: dict) -> str:
@@ -34,7 +36,7 @@ def hub_name(hub: dict) -> str:
 def detail(job, networks: dict, k: int, scenario: dict) -> dict:
     """Everything about one network in one scenario: sites, who serves whom, and each cost."""
     one = one_network(job, networks, k)
-    r = job.evaluate(one, scenario, {})
+    r = job.evaluate(one, scenario, {}, beside=job.beside(networks, scenario))
     values, sites = r["values"], int(one["n"][0])
 
     def number(name):
@@ -48,13 +50,22 @@ def detail(job, networks: dict, k: int, scenario: dict) -> dict:
         return [float(x) for x in np.broadcast_to(array[0, 0, :, 0], (one["site"].shape[1],))[:sites]]
 
     serves = np.broadcast_to(np.asarray(values.get("serves")[1])[0, 0, :, :, 0], (one["site"].shape[1], len(job.model.nodes)))
-    parts = {p: number(f"cost_{p}") for p in ("freight", "rent", "handling", "fixed")}
+    parts = {p: number(f"cost_{p}") for p in ("freight", "rent", "handling", "fixed")} | ({"entry": number("cost_entry")} if "cost_entry" in values else {})
+    distance = np.broadcast_to(np.asarray(values.get("serve_km")[1])[0, 0, 0, :, 0], (len(job.model.nodes),)) if "serve_km" in values else None
     out = {"price": number("price"), "coverage": number("coverage"), "parts": parts, "ok": bool(r["ok"][0, 0]), "setup": number("setup"), "carrying": number("carrying"),
+           "km": number("customer_km"), "place_km": None if distance is None else [float(x) for x in distance],
            "served_by": [int(x) for x in serves.argmax(0)], "volume": by_site("site_volume"),
            "area": {side: by_site(name) for side, name in (("low", "area_low"), ("mid", "area_site"), ("high", "area_high"))}}
     if "price_doubt" in values:
         out["doubt"] = number("price_doubt")
     return out
+
+
+def shown(job, networks: dict, k: int, scenario: dict) -> dict:
+    """One network as the map and the town table draw it, at expected numbers."""
+    seen, hubs = detail(job, networks, k, scenario), [job.model.hubs[h] for h in networks["site"][k] if h >= 0]
+    return describe(job, networks, k) | {"sites": [{"id": h["id"], "name": hub_name(h), "lat": h["lat"], "lon": h["lon"], "today": h["id"] in job.model.today} for h in hubs],
+                                         "served_by": seen["served_by"], "km": [None if x is None else round(x, 1) for x in seen["place_km"] or []]}
 
 
 def report_stage(job, networks: dict, scenario: dict) -> dict:
@@ -139,10 +150,12 @@ def build(job, networks: dict, plan: dict, gathered: dict, *, engine: dict, note
         worlds = job.sample(SPREAD, plan["seed"] + 1)
     prices = np.empty((len(worlds["weight"]), len(top)))
     covers = np.full(prices.shape, np.nan)
-    for part, r in job.run_many(few, worlds):
-        prices[part] = r["price"]
-        if "coverage" in r["values"]:
-            covers[part] = job.table(r["values"], "coverage", r["price"].shape)
+    wanted = ("price", "coverage") if "coverage" in job.gives else ("price",)
+    for part, r in job.run_many(few, worlds, wanted=wanted):  # prices alone: no network is judged here
+        shape = (len(part), len(top))
+        prices[part] = job.table(r["values"], "price", shape)
+        if "coverage" in wanted:
+            covers[part] = job.table(r["values"], "coverage", shape)
     whole = columns["weight"].sum()
     listing = []
     for spot, k in enumerate(top):
@@ -170,10 +183,13 @@ def build(job, networks: dict, plan: dict, gathered: dict, *, engine: dict, note
         curve.append({"count": int(n), "price": d["price"], "coverage": d["coverage"], "parts": d["parts"], "meets_limits": d["ok"], "doubt": d.get("doubt")})
     names = {n: model.label(n) for n in model.open} | {e["id"]: e["name"] for e in model.events}
     drivers = [{"name": names[r["name"]], "kind": r["kind"], "low": min(e["price"] for e in r["ends"].values()), "high": max(e["price"] for e in r["ends"].values()),
-                "swing": r["swing"], "flips": r["flips"]} for r in plan["screen"]["rows"]]
-    case = model.case
+                "swing": r["swing"], "flips": r["flips"],
+                "private": any(model.specs[n].get("private") for n in model.names if model.factor(n) == r["name"])} for r in plan["screen"]["rows"]]
+    case, near = model.case, ends["expected"]
+    say = lambda k: describe(job, networks, k)  # noqa: E731
+    today = model.today_row(networks)
     return {
-        "format": 1, "title": case["title"], "sample": bool(case.get("sample")), "goal": GOALS[case["goal"]],
+        "format": 2, "look": job.lock.get("look", {}), "title": case["title"], "sample": bool(case.get("sample")), "goal": GOALS[case["goal"]],
         "limits": {"promise": case.get("promise"), "budget": case.get("budget"), "rules": case.get("rules", []), "counts": case["counts"],
                    "must_keep": case.get("must_keep", []), "today": (case.get("today") or {}).get("cost")},
         "engine": engine,
@@ -188,7 +204,13 @@ def build(job, networks: dict, plan: dict, gathered: dict, *, engine: dict, note
                        "tonnes": None if expected["volume"] is None else expected["volume"][k],
                        "customers": sum(s == k and n["kind"] == "customer" for s, n in zip(expected["served_by"], model.nodes, strict=True))} for k, h in enumerate(hubs)],
         },
-        "places": [{"name": n["name"], "kind": n["kind"], "lat": n["lat"], "lon": n["lon"], "site": s} for n, s in zip(model.nodes, expected["served_by"], strict=True)],
+        "places": [{"name": n["name"], "kind": n["kind"], "lat": n["lat"], "lon": n["lon"], "site": s, "tonnes": float(v)}
+                   for n, s, v in zip(model.nodes, expected["served_by"], model.fixed()["volume"].sum(1), strict=True)],
+        "now": blocks.state(job, blocks.one(job, networks, pick, near)["values"], len(hubs)) | {"stays": pick == today},
+        "target": (case.get("sales") or {}).get("target"), "years": {"now": "Today", "then": "Planned year"} | case.get("years", {}),
+        "periods": blocks.periods(job, networks, pick, near, say), "rules": blocks.rules(job, networks, pick, near, say), "rule_test": blocks.rule_test(job, networks, near, say),
+        "calendar": blocks.calendar(job, networks, pick, near, [hub_name(h) for h in hubs]), "margin": blocks.margin(job, networks, pick, ends),
+        "chain": blocks.chain(job, networks, pick, near), "switches": blocks.switches(job, networks, plan["screen"], totals, pick, lambda k: shown(job, networks, k, near)),
         "endings": table, "ranking": listing, "curve": curve, "drivers": drivers,
         "said": said(job, networks, ends["expected"]), "report": report_stage(job, networks, ends["expected"]),
         "run": {k: plan[k] for k in ("mode", "scenarios", "tests", "calculations", "functions", "networks", "everything", "seed")}

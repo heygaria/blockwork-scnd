@@ -102,7 +102,7 @@ def test_odd_names_are_refused(page):
 
 def test_a_whole_study_through_the_desk(page, tmp_path):
     page.ask("/api/password", {"password": PASSWORD})
-    assert page.ask("/api/samples", {})[1]["added"] == ["kettles"]
+    assert page.ask("/api/samples", {})[1]["added"] == ["kettles", "lanterns"]
     small(tmp_path)
     assert page.ask("/api/case/kettles/engines", {})[0] == 200
     assert page.ask("/api/case/kettles/engines", {})[0] == 409, "one job at a time"

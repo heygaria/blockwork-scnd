@@ -1,0 +1,141 @@
+{
+ "id": "DEMO-25",
+ "name": "Goal: shortest distance the budget allows",
+ "does": "Among the networks that qualify and fit the budget, takes the shortest average distance to a customer. Staying as you are is always allowed.",
+ "group": "GOAL",
+ "family": "sample",
+ "stage": "network",
+ "version": "1.0.0",
+ "twin": "js",
+ "example_source": "worked by hand from the spec",
+ "needs": [
+  {
+   "name": "price",
+   "axes": "so",
+   "unit": "INR a year"
+  },
+  {
+   "name": "customer_km",
+   "axes": "so",
+   "unit": "km"
+  },
+  {
+   "name": "qualifies",
+   "axes": "so"
+  },
+  {
+   "name": "same_as_today",
+   "axes": "o"
+  },
+  {
+   "name": "lowest_price",
+   "axes": "s",
+   "unit": "INR a year"
+  },
+  {
+   "name": "budget_share",
+   "axes": "s",
+   "unit": "share"
+  },
+  {
+   "name": "budget",
+   "axes": "",
+   "unit": "INR a year",
+   "optional": true
+  },
+  {
+   "name": "sales",
+   "axes": "s",
+   "unit": "INR a year",
+   "optional": true
+  }
+ ],
+ "gives": [
+  {
+   "name": "objective",
+   "axes": "so"
+  },
+  {
+   "name": "hard_ok",
+   "axes": "so"
+  },
+  {
+   "name": "budget_line",
+   "axes": "s",
+   "unit": "INR a year"
+  }
+ ],
+ "slot": "goal",
+ "when": "goal in ('closest-in-budget', 'freight-cut')",
+ "draw": {
+  "price": {
+   "range": [
+    10000000.0,
+    60000000.0
+   ]
+  },
+  "customer_km": {
+   "range": [
+    20,
+    400
+   ]
+  },
+  "qualifies": {
+   "whole": [
+    0,
+    1
+   ]
+  },
+  "same_as_today": {
+   "pick": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "lowest_price": {
+   "range": [
+    10000000.0,
+    60000000.0
+   ]
+  },
+  "budget_share": {
+   "range": [
+    0.01,
+    0.05
+   ]
+  },
+  "budget": {
+   "maybe": 0.4,
+   "range": [
+    10000000.0,
+    60000000.0
+   ]
+  },
+  "sales": {
+   "maybe": 0.6,
+   "range": [
+    500000000.0,
+    2000000000.0
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "price": 34200000,
+   "customer_km": 90,
+   "qualifies": 1,
+   "same_as_today": 0,
+   "lowest_price": 33900000,
+   "budget_share": 0.03,
+   "budget": null,
+   "sales": 1200000000
+  },
+  "out": {
+   "objective": 90,
+   "hard_ok": 1,
+   "budget_line": 36000000
+  }
+ }
+}

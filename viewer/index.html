@@ -23,8 +23,21 @@
       <p id="wrong" class="bad" role="alert"></p>
     </form>
   </main>
-  <header id="top" hidden><h3 id="title"></h3><button id="close" class="second">Close</button></header>
-  <main id="page" hidden><nav id="jump" aria-label="Parts of this result" hidden></nav><div id="panels"></div></main>
+  <header id="top" hidden><div class="brand"><img id="logo" alt="" hidden><h3 id="title"></h3></div><div id="tools" class="row"><button id="close" class="second">Close</button></div></header>
+  <div id="bar" hidden></div>
+  <main id="page" hidden>
+    <div id="cards"></div>
+    <div id="work" hidden>
+      <aside id="side" aria-label="Switches"></aside>
+      <div>
+        <div id="tabs" role="tablist" aria-label="Parts of this result"></div>
+        <div id="shown"></div>
+      </div>
+    </div>
+    <h1 id="behind" hidden>Behind the answer</h1>
+    <nav id="jump" aria-label="More about this result" hidden></nav>
+    <div id="panels"></div>
+  </main>
   <footer id="foot" class="small soft" hidden></footer>
 </body>
 </html>

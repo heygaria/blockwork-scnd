@@ -86,6 +86,11 @@ def do_fill(args) -> None:
     print(f"{count} estimates are on the sheet, each with its source.")
 
 
+def do_rates(args) -> None:
+    count = here(args).add_rates(json.loads(Path(args.file).read_text(encoding="utf-8")))
+    print(f"{count} market rates are filed. The next sheet you download shows them beside its own estimates, and marks the ones more than 15% apart.")
+
+
 def do_world(args) -> None:
     from blockwork_scnd import world
 
@@ -164,6 +169,7 @@ def main(argv=None) -> int:
     add("engines", do_engines, "build the engines for a case", case, (["--count"], {"type": int, "default": 20}))
     add("numbers", do_numbers, "list the sheet's numbers that need research", case, (["--grade"], {"default": "D", "choices": list("ABCD"), "help": "this grade and weaker (default D)"}))
     add("fill", do_fill, "put researched numbers on the sheet", case, (["file"], {"help": "a .json list of variable, item, low, expected, high, source, grade"}))
+    add("rates", do_rates, "file market rates as a second source for later sheets", (["file"], {"help": "a .json list of variable, item, unit, low, expected, high, source, grade"}))
     add("world", do_world, "look at the World Model, or add to it", (["--portwatch"], {"action": "store_true", "help": "read recent port disruptions from the IMF"}), (["--add"], {"help": "a .json list of disruptions"}))
     add("check", do_check, "check every function and twin in the library", (["--trials"], {"type": int, "default": 200}))
     add("open", do_open, "unlock a result file and prove it still runs", (["file"], {}), (["into"], {"help": "a new folder"}))

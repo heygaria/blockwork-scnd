@@ -12,11 +12,13 @@ from blockwork_scnd.contract import ContractError, read_card
 from blockwork_scnd.library import fingerprint
 from blockwork_scnd.model import EVENT_LEVELS, SUPPLIED, Model
 from blockwork_scnd.runtime import Runtime, Values
+from blockwork_scnd.year import Year, cheaper
 
 BLOCK_CELLS = 300_000  # numbers in the largest array of one block: small blocks stay in fast memory and spare an 8 GB Mac
 KEPT_MEMORY = 120_000_000  # bytes of distances and assignments each worker may hold on to
 MOST_NETWORKS = 20_000  # above this, the solver picks which networks are worth running
 STRONG = 10  # the best networks whose hubs always reach the sheet
+FEW = 60  # with this few networks, every warehouse in the brief is worth testing
 SUGGEST_BLOCK = 1_000  # networks looked at together while suggesting
 MOST_SAMPLES = 200_000  # beyond this, more samples stop moving the price range
 SHARED_EFFECTS = ("detour", "demand")  # effects on every hub-by-place table: scenarios with the same level run together
@@ -26,24 +28,30 @@ MATTERS = 0.005  # a number matters when it moves the best answer by half a perc
 class Job:
     """Everything needed to run, read from the engine's own folder: nothing comes from the library any more."""
 
-    def __init__(self, engine_folder: Path, case: dict, rows: list, events: list):
-        self.folder = Path(engine_folder)
+    def __init__(self, engine_folder: Path, case: dict, rows: list, events: list, rule: str | None = None):
+        self.folder, self.source = Path(engine_folder), (case, rows, events)
         lock = json.loads((self.folder / "engine.lock.json").read_text(encoding="utf-8"))
-        self.lock = lock
+        self.lock, entries, aliases, variables = lock, lock["functions"], lock["aliases"], lock["variables"]
+        if rule:  # the same engine, judged by another goal
+            other = lock["rules"][rule]
+            every = {e["id"]: e for e in (*lock["functions"], *lock["others"])}
+            entries, aliases, case = [every[name] for name in other["functions"]], other["aliases"], case | {"goal": rule}
+            variables = {n: (lock["variables"] | lock["rule_variables"])[n] for n in other["variables"]}
         cards = []
-        for entry in lock["functions"]:
+        for entry in entries:
             folder = self.folder / "functions" / entry["id"]
             if fingerprint(folder) != entry["fingerprint"]:
                 raise ContractError(f"{entry['id']} has changed since this engine was isolated. Isolate it again.")
             cards.append(read_card(folder))
-        self.runtime = Runtime(cards, lock["aliases"], {e["id"]: e["job"] for e in lock["functions"]})
+        self.runtime = Runtime(cards, aliases, {e["id"]: e["job"] for e in entries})
         self.core_jobs = lock.get("core_jobs", {})
-        self.model = Model(case, lock["variables"], list(lock["variables"]), rows, events)
+        self.model = Model(case, variables, list(variables), rows, events)
+        self.year = Year(self.model, cards, aliases)
         self.gives = {p.name for c in cards for p in c.gives if c.stage == "network"}
         self.rules = case.get("rules", [])
-        for rule in self.rules:
-            if rule["value"] not in self.gives:
-                raise ContractError(f"The custom rule '{rule['name']}' reads {rule['value']}, which this engine does not give.")
+        for limit in self.rules:
+            if limit["value"] not in self.gives:
+                raise ContractError(f"The custom rule '{limit['name']}' reads {limit['value']}, which this engine does not give.")
         self.heavy = self._heavy(cards)
         # Inputs that may differ between blocks sharing the same heavy numbers and the same detours.
         loose = {n for n in self.model.specs if self.model.factor(n) in self.model.open and self.model.factor(n) not in self.heavy}
@@ -95,10 +103,14 @@ class Job:
         values.put("belt_allowed", "z", np.array([h.get("belt", h["id"]) not in excluded and h["id"] not in excluded for h in hubs], float))
         values.put("belt_group", "z", np.array([groups.index(h.get("belt", h["id"])) for h in hubs], float))
         for name, array in model.world(expected).items():
-            values.put(name, "i" if name == "world_detour" else "", array[0])
+            values.put(name, "i" if name == "world_detour" else "", model.in_a_year(array))
+        if model.case.get("sales"):
+            values.put("sales", "", np.float64(model.sales()))
         for name, array in model.numbers(expected).items():
             spec = model.specs[name]
-            if spec["scope"] == "one" or spec["scope"] == "truck":
+            if spec.get("every_size"):
+                values.put(name, "v", array[0])
+            elif spec["scope"] == "one" or spec["scope"] == "truck":
                 values.put(name, "", np.float64(array[0, 0]))
             else:
                 values.put(name, {"category": "m", "hub": "z", "node": "i"}[spec["scope"]], array[0])
@@ -173,39 +185,65 @@ class Job:
         few = self.model.count_networks() <= MOST_NETWORKS
         networks = self.model.networks() if few else milp.pool(self, 2_000, worlds=0)
         size, scenario, rows = len(networks["n"]), self.model.expected(), []
-        for start in range(0, size, SUGGEST_BLOCK):
-            r = self.evaluate({k: v[start:start + SUGGEST_BLOCK] for k, v in networks.items()}, scenario, {})
+        blocks = [{k: v[start:start + SUGGEST_BLOCK] for k, v in networks.items()} for start in range(0, size, SUGGEST_BLOCK)]
+        beside = self.beside(networks, scenario) if self.year.relative else None
+        for block in blocks:
+            r = self.evaluate(block, scenario, {}, beside=beside)
             rows.append(np.stack([~r["ok"][0], r["objective"][0], r["price"][0]]))
         table = np.concatenate(rows, axis=1)
-        best = np.lexsort((np.arange(size), table[2], table[1], table[0]))[:STRONG]
+        best = np.lexsort((np.arange(size), table[2], table[1], table[0]))[:STRONG if size > FEW else size]
         strong = {self.model.hubs[h]["id"] for h in np.unique(networks["site"][best]) if h >= 0}
         self.suggested |= {"strong": sorted(strong), "hubs": sorted(strong | set(self.suggested["hubs"]))}
         return self.suggested
 
     # --- Scenarios on networks ------------------------------------------------------------------------------------
 
-    def _wide(self, networks: dict, scenarios: dict, kept: dict, xp=np, check: bool = False, wanted: tuple = ()) -> Values:
+    def beside(self, networks: dict, scenarios: dict) -> dict | None:
+        """Today's values and the cheapest qualifier's, over all these networks, for judging a few of them later."""
+        if not self.year.relative:
+            return None
+        row, found = self.model.today_row(networks), None
+        if row is None:
+            raise ContractError("Today's network is not among the networks tested. Check today.hubs and the counts in the brief.")
+        today = {k: v[row:row + 1] for k, v in networks.items()}
+        for start in range(0, len(networks["n"]), SUGGEST_BLOCK):
+            block = {k: np.concatenate([today[k], v[start:start + SUGGEST_BLOCK]]) for k, v in networks.items()}
+            found = cheaper(found, self._wide(block, scenarios, {}).beside)
+        return found
+
+    def _wide(self, networks: dict, scenarios: dict, kept: dict, xp=np, check: bool = False, wanted: tuple = (), beside: dict | None = None) -> Values:
         values = self.model.wide(networks, scenarios)
         values.aliases = self.runtime.aliases
         for name, number in self.scalars.items():
             values.put(name, "", np.full((1, 1, 1, 1, 1), number))
         if xp is not np:
             values.held = {n: (a, xp.array(v.astype(np.float32))) for n, (a, v) in values.held.items()}
-        self.runtime.wide(values, xp, kept, self.changes, check, wanted)
+        year = self.year.on(networks, beside)
+        self.runtime.wide(values, xp, kept, self.changes, check, wanted, year)
+        values.beside = year.made | year.given
         return values
 
     def table(self, values: Values, name: str, shape: tuple) -> np.ndarray:
         return np.broadcast_to(np.asarray(values.get(name)[1])[:, :, 0, 0, 0], shape)
 
-    def evaluate(self, networks: dict, scenarios: dict, kept: dict, check: bool = False) -> dict:
+    def _amount(self, values: Values, limit: dict, shape: tuple) -> np.ndarray:
+        """What a custom limit measures: a year's total for yearly money, and the worst month for anything else."""
+        name = values.real(limit["value"])
+        unit = next((p.unit for c in self.runtime.stage("network") for p in c.gives if p.name == name), "")
+        if name not in values.monthly or "a year" in unit:
+            return self.table(values, name, shape)
+        months = np.broadcast_to(np.asarray(values.monthly[name][1])[:, :, 0, 0, 0], (shape[0] * self.year.each, shape[1])).reshape(shape[0], -1, shape[1])
+        return months.max(1) if "at_most" in limit else months.min(1)
+
+    def evaluate(self, networks: dict, scenarios: dict, kept: dict, check: bool = False, beside: dict | None = None) -> dict:
         """Best network of each count in every scenario, then the engine's own pick among the counts."""
         shape = (len(scenarios["weight"]), len(networks["n"]))
-        values = self._wide(networks, scenarios, kept, check=check)
+        values = self._wide(networks, scenarios, kept, check=check, beside=beside)
         objective, price = self.table(values, "objective", shape), self.table(values, "price", shape)
         ok = self.table(values, "hard_ok", shape) > 0
-        for rule in self.rules:
-            amount = self.table(values, rule["value"], shape)
-            ok = ok & (amount <= rule.get("at_most", np.inf)) & (amount >= rule.get("at_least", -np.inf))
+        for limit in self.rules:
+            amount = self._amount(values, limit, shape)
+            ok = ok & (amount <= limit.get("at_most", np.inf)) & (amount >= limit.get("at_least", -np.inf))
         counts = np.unique(networks["n"])
         best = np.empty((shape[0], len(counts)), dtype=np.int64)
         rows = np.arange(shape[0])
@@ -256,10 +294,12 @@ class Job:
 
     def blocks(self, networks: dict, count: int) -> int:
         wide = max(len(self.model.nodes), networks["site"].shape[1] * len(self.model.categories))
-        return max(1, min(count, BLOCK_CELLS // (len(networks["n"]) * wide)))
+        return max(1, min(count, BLOCK_CELLS // (len(networks["n"]) * wide * self.year.each)))
 
-    def run_many(self, networks: dict, scenarios: dict, kept: dict | None = None):
-        """Evaluate scenarios block by block. Yields the scenario numbers of each block with its result, and holds none."""
+    def run_many(self, networks: dict, scenarios: dict, kept: dict | None = None, wanted: tuple = ()):
+        """Evaluate scenarios block by block. Yields the scenario numbers of each block with its result, and holds none.
+
+        With `wanted`, only those values are worked out and no network is judged."""
         kept, total = {} if kept is None else kept, len(scenarios["weight"])
         keys = [np.zeros(total, dtype=np.int64)]
         for name in self.heavy:
@@ -275,7 +315,9 @@ class Job:
             held = kept.setdefault(tuple(groups[:, g]), {})
             for start in range(0, len(rows), size):
                 part = rows[start:start + size]
-                yield part, self.evaluate(networks, cut(scenarios, part), held)
+                # A calendar gives arrays one row per month of each scenario, so blocks of different sizes share nothing.
+                mine = kept.setdefault((*groups[:, g], len(part)), {}) if self.year.each > 1 else held
+                yield part, {"values": self._wide(networks, cut(scenarios, part), mine, wanted=wanted)} if wanted else self.evaluate(networks, cut(scenarios, part), mine)
             weight = sum(a.nbytes for given in held.values() for a in given.values())
             while len(kept) > 1 and weight * len(kept) > KEPT_MEMORY:
                 kept.pop(next(iter(kept)))  # the oldest goes first; neighbours need the newest
@@ -352,9 +394,12 @@ class Job:
         one, times = cut(many, slice(0, 1)), {"fresh": [], "one": [], "many": []}
         for _ in range(5):
             kept: dict = {}
+            wide: dict = {} if self.year.each > 1 else kept  # with a calendar, blocks of different sizes share nothing
+            if self.year.each > 1:
+                self.evaluate(networks, many, wide)
             for name, scenarios in (("fresh", one), ("one", one), ("many", many), ("one", one), ("many", many)):
                 began = time.perf_counter()
-                self.evaluate(networks, scenarios, kept)
+                self.evaluate(networks, scenarios, wide if name == "many" else kept)
                 times[name].append(time.perf_counter() - began)
         fresh, single, whole = (float(np.median(times[k])) for k in ("fresh", "one", "many"))
         each = max((whole - single) / (size - 1), 1e-9)
@@ -377,7 +422,10 @@ class Job:
         if exact == 0:
             raise ContractError("No network fits: the counts, the must-keep hubs and the hub list disagree.")
         if exact <= MOST_NETWORKS:
-            return self.model.networks(), {"possible": exact, "tested": exact, "by": "all"}
+            networks = self.model.networks()
+            if self.year.relative and self.model.today_row(networks) is None:
+                raise ContractError("Today's network breaks one of the brief's own rules, so nothing can be compared with it. Check today.hubs, exclude and must_keep.")
+            return networks, {"possible": exact, "tested": exact, "by": "all"}
         pool = milp.pool(self, MOST_NETWORKS // 5, worlds=0 if quick else milp.WORLDS)
         return pool, {"possible": exact, "tested": len(pool["n"]), "by": "solver"}
 

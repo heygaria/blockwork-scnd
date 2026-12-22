@@ -1,0 +1,92 @@
+{
+ "id": "DEMO-24",
+ "name": "Test: freight to customers falls enough",
+ "does": "A new warehouse qualifies when it cuts the freight to customers by at least the asked share.",
+ "group": "TEST",
+ "family": "sample",
+ "stage": "network",
+ "version": "1.0.0",
+ "twin": "js",
+ "example_source": "worked by hand from the spec",
+ "needs": [
+  {
+   "name": "freight_out",
+   "axes": "so",
+   "unit": "INR a year"
+  },
+  {
+   "name": "asis_freight_out",
+   "axes": "s",
+   "unit": "INR a year"
+  },
+  {
+   "name": "new_share",
+   "axes": "so",
+   "unit": "share"
+  },
+  {
+   "name": "least_saving",
+   "axes": "s",
+   "unit": "share"
+  }
+ ],
+ "gives": [
+  {
+   "name": "qualifies",
+   "axes": "so"
+  },
+  {
+   "name": "test_value",
+   "axes": "so",
+   "unit": "share",
+   "label": "Freight to customers saved"
+  },
+  {
+   "name": "test_need",
+   "axes": "s",
+   "unit": "share"
+  }
+ ],
+ "slot": "test",
+ "when": "goal == 'freight-cut'",
+ "draw": {
+  "freight_out": {
+   "range": [
+    1000000.0,
+    90000000.0
+   ]
+  },
+  "asis_freight_out": {
+   "range": [
+    1000000.0,
+    90000000.0
+   ]
+  },
+  "new_share": {
+   "pick": [
+    0,
+    0.2,
+    0.5
+   ]
+  },
+  "least_saving": {
+   "range": [
+    0,
+    0.5
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "freight_out": 75,
+   "asis_freight_out": 100,
+   "new_share": 0.2,
+   "least_saving": 0.2
+  },
+  "out": {
+   "qualifies": 1,
+   "test_value": 0.25,
+   "test_need": 0.2
+  }
+ }
+}

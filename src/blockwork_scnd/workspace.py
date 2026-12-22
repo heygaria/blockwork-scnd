@@ -9,14 +9,14 @@ from pathlib import Path
 
 import numpy as np
 
-from blockwork_scnd import __version__, execute, pack, results, sheet
-from blockwork_scnd.assemble import assemble
+from blockwork_scnd import __version__, blocks, execute, pack, results, sheet
+from blockwork_scnd.assemble import assemble, judged_by
 from blockwork_scnd.chooser import chooser_for
-from blockwork_scnd.contract import ContractError
+from blockwork_scnd.contract import ContractError, base_name
 from blockwork_scnd.job import Job
 from blockwork_scnd.library import Library, fingerprint
 from blockwork_scnd.lock import Gate
-from blockwork_scnd.model import CURVES, GOALS, SUPPLIED, check_case, facts_of
+from blockwork_scnd.model import BESIDE_TODAY, CURVES, GOALS, SUPPLIED, check_case, facts_of
 from blockwork_scnd.world import World
 
 FRAME = Path(__file__).resolve().parents[2]
@@ -31,30 +31,58 @@ def frame_folder(name: str) -> Path:
 
 
 def supplied(case: dict) -> set:
-    names = {n for n in SUPPLIED if n not in ("promise_hours", "promise_share", "budget", "today_cost", "today_distance")} | set(CURVES) | LATER
+    names = {n for n in SUPPLIED if n not in ("promise_hours", "promise_share", "budget", "today_cost", "today_distance", "sales", "known_km")} | set(CURVES) | LATER
     if case.get("promise"):
         names |= {"promise_hours", "promise_share"}
     if case.get("budget"):
         names.add("budget")
     if (case.get("today") or {}).get("cost") is not None:
         names.add("today_cost")
+    if case.get("sales"):
+        names.add("sales")
+    if case.get("roads"):
+        names.add("known_km")
     return names
 
 
-def isolate(library: Library, engine, target: Path) -> dict:
+def other_goals(library: Library, engine, case: dict) -> dict:
+    """The same engine under every other goal this brief could have had, so the result can say what each would choose."""
+    out = {}
+    for goal in GOALS:
+        other = case | {"goal": goal}
+        if goal == case["goal"] or check_case(other) or (goal in BESIDE_TODAY and not other.get("today")):
+            continue
+        made = judged_by(library, engine, library.facts | facts_of(other), supplied(other))
+        if made:
+            out[goal] = made
+    return out
+
+
+def numbers_in(lock: dict) -> dict:
+    """Every number an isolated engine may ask for, the ones behind the other goals included."""
+    return lock["variables"] | lock.get("rule_variables", {})
+
+
+def isolate(library: Library, engine, target: Path, case: dict | None = None) -> dict:
     """Copy an engine's functions out of the library, with a fingerprint for each, so nothing can change under it."""
     if target.exists():
         shutil.rmtree(target)
     (target / "functions").mkdir(parents=True)
+    rules = other_goals(library, engine, case) if case else {}
+    more = sorted({f for r in rules.values() for f in r["functions"]} - set(engine.functions))
     rows = []
-    for number, name in enumerate(engine.functions, 1):
+    for number, name in enumerate([*engine.functions, *more], 1):
         card = library.cards[name]
         shutil.copytree(card.folder, target / "functions" / name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         rows.append({"id": name, "order": number, "name": card.name, "does": card.does, "stage": card.stage, "group": card.group, "version": card.version,
                      "job": library.job(card), "twin": card.twin, "fingerprint": fingerprint(target / "functions" / name)})
-    lock = {"engine": engine.id, "frame": __version__, "functions": rows, "aliases": engine.aliases, "choices": engine.choices,
+    size = len(engine.functions)
+    passed = {base_name(p.name) for r in rows for p in (*library.cards[r["id"]].needs, *library.cards[r["id"]].gives)}
+    lock = {"engine": engine.id, "frame": __version__, "functions": rows[:size], "others": rows[size:], "rules": rules, "aliases": engine.aliases, "choices": engine.choices,
             "core_jobs": {c.id: library.job(c) for c in library.cards.values() if not c.core and c.id != library.job(c)},
-            "variables": {n: library.variables[n] for n in engine.variables}, "private": library.private}
+            "variables": {n: library.variables[n] for n in engine.variables},
+            "rule_variables": {n: library.variables[n] for n in sorted({n for r in rules.values() for n in r["variables"]} - set(engine.variables))},
+            "words": {n: said for n, said in library.words.items() if n in passed}, "look": library.look, "private": library.private}
     (target / "engine.lock.json").write_text(json.dumps(lock, indent=1, ensure_ascii=False))
     return lock
 
@@ -148,21 +176,27 @@ class Workspace:
 
     def events(self, case: dict) -> list[dict]:
         """The disruptions this case looks at: the ones its brief names, or all of them."""
-        named = case.get("disruptions")
-        return [e for e in self.world().events() if (named is None and e.get("use", "Use") == "Use") or (named is not None and e["id"] in named)]
+        named, months = case.get("disruptions"), {m["id"] for m in case.get("calendar") or []}
+
+        def fits(event):
+            """One tied to a kind of month joins on its own only when the brief's calendar has that kind."""
+            tied = event.get("applies", {}).get("months")
+            return event.get("use", "Use") == "Use" and (not tied or bool(months & set(tied)))
+
+        return [e for e in self.world().events() if (fits(e) if named is None else e["id"] in named)]
 
     # --- Step 2: twenty engines, compared on this case --------------------------------------------------------------------
 
     def build_engines(self, case_id: str, count: int = 20, on_progress=None) -> dict:
         library, case = self.library(), self.case(case_id)
-        made = assemble(library, facts_of(case), supplied(case), chooser_for(self.root), count)
+        made = assemble(library, library.facts | facts_of(case), supplied(case), chooser_for(self.root), count)
         base = self.folder(case_id) / "candidates"
         if base.exists():
             shutil.rmtree(base)
         rows = []
         for number, engine in enumerate(made["engines"], 1):
             folder = base / engine.id
-            isolate(library, engine, folder)
+            isolate(library, engine, folder, case)
             row = {"id": engine.id, "rank": number, "fit": engine.score, "choices": engine.choices, "functions": len(engine.functions), "why": engine.reasons}
             try:
                 row |= self._first_look(case, folder)
@@ -180,10 +214,11 @@ class Workspace:
     def _first_look(self, case: dict, folder: Path) -> dict:
         """Run one candidate on the case at its expected numbers, so all twenty can be compared like for like."""
         lock = json.loads((folder / "engine.lock.json").read_text())
-        rows = sheet.first_rows(case, lock["variables"], list(lock["variables"]), self.world())
+        numbers = numbers_in(lock)
+        rows = sheet.first_rows(case, numbers, list(numbers), self.world())
         job = Job(folder, case, rows, self.events(case))
         if job.suggest():  # compare each engine on the hubs it suggests itself
-            job = Job(folder, case, sheet.first_rows(case, lock["variables"], list(lock["variables"]), self.world(), job.suggested), self.events(case))
+            job = Job(folder, case, sheet.first_rows(case, numbers, list(numbers), self.world(), job.suggested), self.events(case))
         networks, _ = job.networks(quick=True)
         r = job.evaluate(networks, job.model.expected(), {}, check=True)
         k = int(r["winner"][0])
@@ -226,21 +261,21 @@ class Workspace:
     def make_sheet(self, case_id: str, engine_id: str) -> Path:
         case, folder = self.case(case_id), self.engine_folder(case_id, engine_id)
         lock = json.loads((folder / "engine.lock.json").read_text())
-        names = list(lock["variables"])
-        events = self.events(case)
-        rows = sheet.first_rows(case, lock["variables"], names, self.world())
+        numbers = numbers_in(lock)
+        names, events = list(numbers), self.events(case)
+        rows = sheet.first_rows(case, numbers, names, self.world())
         job = Job(folder, case, rows, events)
         if job.suggest():
-            rows = sheet.first_rows(case, lock["variables"], names, self.world(), job.suggested)
+            rows = sheet.first_rows(case, numbers, names, self.world(), job.suggested)
         self._save(case_id, f"engines/{engine_id}/first.json", {"rows": rows, "events": events, "suggested": job.suggested})
         path = folder / f"numbers-{case_id}.xlsx"
-        sheet.write(path, case, lock["variables"], rows, events, engine_id)
+        sheet.write(path, case, numbers, rows, events, engine_id)
         return path
 
     def to_research(self, case_id: str, engine_id: str, grade: str = "D") -> list[dict]:
         """The sheet's weakest estimates, with what each one is and where it applies."""
         first, case = self._load(case_id, f"engines/{engine_id}/first.json"), self.case(case_id)
-        variables = json.loads((self.engine_folder(case_id, engine_id) / "engine.lock.json").read_text())["variables"]
+        variables = numbers_in(json.loads((self.engine_folder(case_id, engine_id) / "engine.lock.json").read_text()))
         return [{"variable": r["variable"], "item": r["item"], "label": variables[r["variable"]]["label"], "for": sheet.item_name(case, variables[r["variable"]], r["item"]),
                  "unit": variables[r["variable"]]["unit"], **{k: r[k] for k in ("low", "expected", "high", "source", "grade")}}
                 for r in first["rows"] if r["variable"] in variables and r["grade"] >= grade]
@@ -251,7 +286,7 @@ class Workspace:
         if first is None:
             raise ContractError("Make the sheet first.")
         case, folder = self.case(case_id), self.engine_folder(case_id, engine_id)
-        variables = json.loads((folder / "engine.lock.json").read_text())["variables"]
+        variables = numbers_in(json.loads((folder / "engine.lock.json").read_text()))
         rows = {(r["variable"], r["item"]): r for r in first["rows"]}
         for new in found:
             key = (new.get("variable"), new.get("item"))
@@ -267,12 +302,27 @@ class Workspace:
         sheet.write(folder / f"numbers-{case_id}.xlsx", case, variables, first["rows"], first["events"], engine_id)
         return len(found)
 
+    def add_rates(self, found: list[dict]) -> int:
+        """File market rates in the World Model. Each new sheet then shows them beside its own estimates."""
+        known = self.library().variables
+        for new in found:
+            where = f"{new.get('variable')} for {new.get('item')}"
+            if new.get("variable") not in known:
+                raise ContractError(f"{where}: no function in this library asks for that number.")
+            if new.get("unit") != known[new["variable"]]["unit"]:
+                raise ContractError(f"{where}: the unit must be {known[new['variable']]['unit']}. Convert the rate first.")
+            if not all(isinstance(new.get(k), (int, float)) for k in ("low", "expected", "high")) or not new.get("item"):
+                raise ContractError(f"{where}: give the item, low, expected and high.")
+        for new in found:
+            self.world().add_fact(new["variable"], new["item"], [new[k] for k in ("low", "expected", "high")], new["unit"], new.get("source", ""), new.get("grade", ""), "market", new.get("seen_on"))
+        return len(found)
+
     def read_sheet(self, case_id: str, engine_id: str, path: Path) -> dict:
         first = self._load(case_id, f"engines/{engine_id}/first.json")
         if first is None:
             raise ContractError("Download the sheet from this engine first.")
         folder = self.engine_folder(case_id, engine_id)
-        variables = json.loads((folder / "engine.lock.json").read_text())["variables"]
+        variables = numbers_in(json.loads((folder / "engine.lock.json").read_text()))
         rows, events, notes = sheet.read(path, variables, first["rows"], first["events"])
         Job(folder, self.case(case_id), rows, events)  # raises when the sheet leaves nothing to run
         learned = sheet.learn(rows, variables, self.world(), dt.date.today().isoformat())
@@ -327,14 +377,15 @@ class Workspace:
         names = self.engines(case_id) or {"names": {}}
         engine = {"id": lock["engine"], "frame": lock["frame"], "functions": [{k: f[k] for k in ("id", "name", "does", "stage", "group", "twin")} for f in lock["functions"]],
                   "choices": [{"job": k, "pick": v, "name": f"Without: {names['names'].get(k, k)}" if v == "leave out" else names["names"].get(v, v)} for k, v in lock["choices"].items()]}
-        labels = lock["variables"]
+        labels = numbers_in(lock)
         human = [{"name": labels[r["variable"]]["label"], "for": sheet.item_name(body["case"], labels[r["variable"]], r["item"]), "value": r["yours"], "estimate": r["expected"],
                   "unit": labels[r["variable"]]["unit"]} for r in body["rows"] if r["variable"] in labels and r["yours"] is not None and r["use"] == "Use"]
         ignored = [{"name": labels[r["variable"]]["label"], "for": sheet.item_name(body["case"], labels[r["variable"]], r["item"]),
                     "means": labels[r["variable"]]["ignore_means"]} for r in body["rows"] if r["variable"] in labels and r["use"] == "Ignore"]
         grades = {g: sum(r.get("grade") == g and r["yours"] is None for r in body["rows"] if r["variable"] in labels) for g in "ABCD"}
         result = clean(results.build(job, networks, plan, gathered, engine=engine, notes=(checked or {}).get("notes", []),
-                                     checked={"human": human, "ignored": ignored, "grades": grades}))
+                                     checked={"human": human, "ignored": ignored, "grades": grades})
+                       | {"market": blocks.market(body["rows"], labels, lambda r: sheet.item_name(body["case"], labels[r["variable"]], r["item"]))})
         panels = json.loads((frame_folder("viewer") / "panels.json").read_text(encoding="utf-8"))
         problems = pack.panels_fit(result, panels)
         if problems:
