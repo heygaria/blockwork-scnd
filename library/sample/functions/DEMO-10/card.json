@@ -1,0 +1,116 @@
+{
+ "id": "DEMO-10",
+ "name": "Space with docks and an office",
+ "does": "Adds docks as a share of storage and one office per hub, which small hubs need too.",
+ "family": "sample",
+ "group": "SPACE",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "stock_peak",
+   "axes": "sojm",
+   "unit": "tonnes"
+  },
+  {
+   "name": "tonnes_per_m2",
+   "axes": "sm"
+  },
+  {
+   "name": "dock_share",
+   "axes": "s"
+  },
+  {
+   "name": "office_m2",
+   "axes": "s",
+   "unit": "m2"
+  },
+  {
+   "name": "is_open",
+   "axes": "oj"
+  }
+ ],
+ "gives": [
+  {
+   "name": "area_site",
+   "axes": "soj",
+   "unit": "m2"
+  }
+ ],
+ "slot": "space",
+ "points": [
+  [
+   "n_max >= 2",
+   1.0,
+   "every extra hub repeats its office and docks"
+  ]
+ ],
+ "twin": "js",
+ "dims": {
+  "j": 2,
+  "m": 3
+ },
+ "draw": {
+  "stock_peak": {
+   "range": [
+    0.0,
+    900.0
+   ]
+  },
+  "tonnes_per_m2": {
+   "range": [
+    0.2,
+    2.0
+   ]
+  },
+  "dock_share": {
+   "range": [
+    0.0,
+    0.5
+   ]
+  },
+  "office_m2": {
+   "range": [
+    0.0,
+    300.0
+   ]
+  },
+  "is_open": {
+   "open": true
+  }
+ },
+ "example": {
+  "in": {
+   "stock_peak": [
+    [
+     55.55,
+     52.26,
+     333.8
+    ],
+    [
+     334.3,
+     341.9,
+     733.8
+    ]
+   ],
+   "tonnes_per_m2": [
+    0.5262,
+    0.7517,
+    1.637
+   ],
+   "dock_share": 0.4327,
+   "office_m2": 120.6,
+   "is_open": [
+    1.0,
+    0.0
+   ]
+  },
+  "out": {
+   "area_site": [
+    663.5936317869786,
+    0.0
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

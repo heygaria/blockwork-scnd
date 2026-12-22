@@ -1,0 +1,53 @@
+{
+ "id": "WLD-08",
+ "name": "Truck speed after a shock",
+ "does": "Slows or speeds every truck by the same share, as fog, flooding or a road closure would.",
+ "family": "world",
+ "group": "WLD",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "speed_kmph",
+   "axes": "s",
+   "unit": "km/h"
+  },
+  {
+   "name": "world_speed",
+   "axes": "s"
+  }
+ ],
+ "gives": [
+  {
+   "name": "speed_now",
+   "axes": "s",
+   "unit": "km/h"
+  }
+ ],
+ "twin": "js",
+ "draw": {
+  "speed_kmph": {
+   "range": [
+    20.0,
+    80.0
+   ]
+  },
+  "world_speed": {
+   "range": [
+    0.4,
+    1.1
+   ]
+  }
+ },
+ "helper": true,
+ "example": {
+  "in": {
+   "speed_kmph": 35.82,
+   "world_speed": 0.5822
+  },
+  "out": {
+   "speed_now": 20.854404000000002
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

@@ -1,0 +1,122 @@
+{
+ "id": "DEMO-15",
+ "name": "Orders inside the promise",
+ "does": "The share of orders whose hub is close enough to keep the delivery promise.",
+ "family": "sample",
+ "group": "SERVICE",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "serve_km",
+   "axes": "soi",
+   "unit": "km"
+  },
+  {
+   "name": "orders",
+   "axes": "i"
+  },
+  {
+   "name": "is_customer",
+   "axes": "i"
+  },
+  {
+   "name": "speed_now",
+   "axes": "s",
+   "unit": "km/h"
+  },
+  {
+   "name": "stop_hours",
+   "axes": "s",
+   "unit": "h"
+  },
+  {
+   "name": "promise_hours",
+   "axes": "",
+   "unit": "h"
+  }
+ ],
+ "gives": [
+  {
+   "name": "reach_km",
+   "axes": "s",
+   "unit": "km"
+  },
+  {
+   "name": "coverage",
+   "axes": "so"
+  }
+ ],
+ "when": "has_promise == True",
+ "twin": "js",
+ "dims": {
+  "i": 4
+ },
+ "draw": {
+  "serve_km": {
+   "range": [
+    1.0,
+    1500.0
+   ]
+  },
+  "orders": {
+   "range": [
+    1.0,
+    900.0
+   ]
+  },
+  "is_customer": {
+   "pick": [
+    1.0
+   ]
+  },
+  "speed_now": {
+   "range": [
+    20.0,
+    60.0
+   ]
+  },
+  "stop_hours": {
+   "range": [
+    1.0,
+    12.0
+   ]
+  },
+  "promise_hours": {
+   "pick": [
+    24.0,
+    48.0
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "serve_km": [
+    355.2,
+    887.2,
+    1364.0,
+    61.97
+   ],
+   "orders": [
+    133.5,
+    616.3,
+    222.3,
+    195.8
+   ],
+   "is_customer": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "speed_now": 57.1,
+   "stop_hours": 6.47,
+   "promise_hours": 24.0
+  },
+  "out": {
+   "reach_km": 1000.9630000000001,
+   "coverage": 0.8096583611610584
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

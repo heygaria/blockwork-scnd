@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+.env
+.DS_Store
+# Studies, facts, answers and passwords stay on this machine
+/cases/
+/world/
+/decisions/
+/.scnd/
+/scnd.json
+*.scnd.zip

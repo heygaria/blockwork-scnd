@@ -1,0 +1,109 @@
+{
+ "id": "DEMO-05",
+ "name": "Tonnes through each hub",
+ "does": "Adds up the yearly tonnes of the customers each hub serves.",
+ "family": "sample",
+ "group": "ASSIGN",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "serves",
+   "axes": "soji"
+  },
+  {
+   "name": "volume_now",
+   "axes": "sim",
+   "unit": "tonnes a year"
+  },
+  {
+   "name": "is_customer",
+   "axes": "i"
+  }
+ ],
+ "gives": [
+  {
+   "name": "site_volume",
+   "axes": "sojm",
+   "unit": "tonnes a year"
+  }
+ ],
+ "twin": "js",
+ "dims": {
+  "j": 2,
+  "i": 4,
+  "m": 2
+ },
+ "draw": {
+  "serves": {
+   "one_of": true
+  },
+  "volume_now": {
+   "range": [
+    0.0,
+    900.0
+   ]
+  },
+  "is_customer": {
+   "pick": [
+    0.0,
+    1.0
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "serves": [
+    [
+     1.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ]
+   ],
+   "volume_now": [
+    [
+     473.7,
+     128.9
+    ],
+    [
+     731.9,
+     334.5
+    ],
+    [
+     730.3,
+     4.878
+    ],
+    [
+     435.4,
+     398.1
+    ]
+   ],
+   "is_customer": [
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "out": {
+   "site_volume": [
+    [
+     1205.6,
+     463.4
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

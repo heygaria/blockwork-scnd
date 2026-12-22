@@ -1,0 +1,63 @@
+{
+ "id": "WLD-07",
+ "name": "Lead time after delays",
+ "does": "Adds the days a disruption delays supply to the usual lead time.",
+ "family": "world",
+ "group": "WLD",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "lead_days",
+   "axes": "sm",
+   "unit": "days"
+  },
+  {
+   "name": "world_delay_days",
+   "axes": "s",
+   "unit": "days"
+  }
+ ],
+ "gives": [
+  {
+   "name": "lead_days_now",
+   "axes": "sm",
+   "unit": "days"
+  }
+ ],
+ "twin": "js",
+ "dims": {
+  "m": 2
+ },
+ "draw": {
+  "lead_days": {
+   "range": [
+    1.0,
+    25.0
+   ]
+  },
+  "world_delay_days": {
+   "range": [
+    0.0,
+    20.0
+   ]
+  }
+ },
+ "helper": true,
+ "example": {
+  "in": {
+   "lead_days": [
+    8.822,
+    8.927
+   ],
+   "world_delay_days": 4.627
+  },
+  "out": {
+   "lead_days_now": [
+    13.448999999999998,
+    13.553999999999998
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

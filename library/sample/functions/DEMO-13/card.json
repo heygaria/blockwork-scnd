@@ -1,0 +1,154 @@
+{
+ "id": "DEMO-13",
+ "name": "Yearly cost by part",
+ "does": "Freight, rent, handling and the fixed cost of each hub, kept apart so anyone can see what grows.",
+ "family": "sample",
+ "group": "COST",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "lane_cost",
+   "axes": "soi",
+   "unit": "INR a year"
+  },
+  {
+   "name": "area_site",
+   "axes": "soj",
+   "unit": "m2"
+  },
+  {
+   "name": "rent_now",
+   "axes": "soj",
+   "unit": "INR per m2 a month"
+  },
+  {
+   "name": "site_volume",
+   "axes": "sojm",
+   "unit": "tonnes a year"
+  },
+  {
+   "name": "handling_per_tonne",
+   "axes": "s",
+   "unit": "INR"
+  },
+  {
+   "name": "site_fixed",
+   "axes": "s",
+   "unit": "INR a year"
+  },
+  {
+   "name": "n_sites",
+   "axes": "o"
+  }
+ ],
+ "gives": [
+  {
+   "name": "cost_freight",
+   "axes": "so",
+   "unit": "INR a year"
+  },
+  {
+   "name": "cost_rent",
+   "axes": "so",
+   "unit": "INR a year"
+  },
+  {
+   "name": "cost_handling",
+   "axes": "so",
+   "unit": "INR a year"
+  },
+  {
+   "name": "cost_fixed",
+   "axes": "so",
+   "unit": "INR a year"
+  }
+ ],
+ "twin": "js",
+ "dims": {
+  "j": 2,
+  "i": 3,
+  "m": 2
+ },
+ "draw": {
+  "lane_cost": {
+   "range": [
+    1000.0,
+    900000.0
+   ]
+  },
+  "area_site": {
+   "range": [
+    0.0,
+    9000.0
+   ]
+  },
+  "rent_now": {
+   "range": [
+    100.0,
+    500.0
+   ]
+  },
+  "site_volume": {
+   "range": [
+    0.0,
+    5000.0
+   ]
+  },
+  "handling_per_tonne": {
+   "range": [
+    100.0,
+    900.0
+   ]
+  },
+  "site_fixed": {
+   "range": [
+    1000000.0,
+    20000000.0
+   ]
+  },
+  "n_sites": {
+   "whole": [
+    1,
+    4
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "lane_cost": [
+    782500.0,
+    57750.0,
+    317500.0
+   ],
+   "area_site": [
+    6554.0,
+    4565.0
+   ],
+   "rent_now": [
+    395.9,
+    484.5
+   ],
+   "site_volume": [
+    [
+     4839.0,
+     3690.0
+    ],
+    [
+     3516.0,
+     4701.0
+    ]
+   ],
+   "handling_per_tonne": 357.3,
+   "site_fixed": 5381000.0,
+   "n_sites": 1.0
+  },
+  "out": {
+   "cost_freight": 1157750.0,
+   "cost_rent": 57677653.199999996,
+   "cost_handling": 5983345.8,
+   "cost_fixed": 5381000.0
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

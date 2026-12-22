@@ -1,0 +1,152 @@
+{
+ "id": "DEMO-11",
+ "name": "Freight by tonne-kilometre",
+ "does": "Prices each trip by its tonnes and distance, with a minimum charge.",
+ "family": "sample",
+ "group": "FREIGHT",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "serve_km",
+   "axes": "soi",
+   "unit": "km"
+  },
+  {
+   "name": "trips_now",
+   "axes": "si"
+  },
+  {
+   "name": "tonnes_per_trip",
+   "axes": "i",
+   "unit": "tonnes"
+  },
+  {
+   "name": "is_customer",
+   "axes": "i"
+  },
+  {
+   "name": "rate_out_now",
+   "axes": "so"
+  },
+  {
+   "name": "min_out_now",
+   "axes": "so",
+   "unit": "INR"
+  },
+  {
+   "name": "rate_in_now",
+   "axes": "so"
+  },
+  {
+   "name": "min_in_now",
+   "axes": "so",
+   "unit": "INR"
+  }
+ ],
+ "gives": [
+  {
+   "name": "lane_cost",
+   "axes": "soi",
+   "unit": "INR a year"
+  }
+ ],
+ "slot": "freight",
+ "points": [
+  [
+   "customers >= 15",
+   1.0,
+   "many part loads, which pay by weight"
+  ]
+ ],
+ "twin": "js",
+ "dims": {
+  "i": 3
+ },
+ "draw": {
+  "serve_km": {
+   "range": [
+    1.0,
+    1500.0
+   ]
+  },
+  "trips_now": {
+   "range": [
+    1.0,
+    400.0
+   ]
+  },
+  "tonnes_per_trip": {
+   "range": [
+    0.5,
+    20.0
+   ]
+  },
+  "is_customer": {
+   "pick": [
+    0.0,
+    1.0
+   ]
+  },
+  "rate_out_now": {
+   "range": [
+    2.0,
+    15.0
+   ]
+  },
+  "min_out_now": {
+   "range": [
+    500.0,
+    9000.0
+   ]
+  },
+  "rate_in_now": {
+   "range": [
+    1.0,
+    6.0
+   ]
+  },
+  "min_in_now": {
+   "range": [
+    500.0,
+    9000.0
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "serve_km": [
+    391.8,
+    755.4,
+    1483.0
+   ],
+   "trips_now": [
+    341.6,
+    153.2,
+    137.5
+   ],
+   "tonnes_per_trip": [
+    3.851,
+    9.897,
+    5.628
+   ],
+   "is_customer": [
+    1.0,
+    1.0,
+    0.0
+   ],
+   "rate_out_now": 2.243,
+   "min_out_now": 7684.0,
+   "rate_in_now": 1.205,
+   "min_in_now": 7680.0
+  },
+  "out": {
+   "lane_cost": [
+    2624854.4000000004,
+    2569026.53262888,
+    1382881.55775
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

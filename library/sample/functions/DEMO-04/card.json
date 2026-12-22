@@ -1,0 +1,109 @@
+{
+ "id": "DEMO-04",
+ "name": "Nearest hub serves",
+ "does": "Gives each place to its nearest open hub and states the distance. The first hub wins an exact tie.",
+ "family": "sample",
+ "group": "ASSIGN",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "d_road",
+   "axes": "soji",
+   "unit": "km"
+  },
+  {
+   "name": "is_open",
+   "axes": "oj"
+  }
+ ],
+ "gives": [
+  {
+   "name": "serves",
+   "axes": "soji"
+  },
+  {
+   "name": "serve_km",
+   "axes": "soi",
+   "unit": "km"
+  }
+ ],
+ "twin": "c",
+ "dims": {
+  "j": 4,
+  "i": 3
+ },
+ "draw": {
+  "d_road": {
+   "range": [
+    1.0,
+    1500.0
+   ]
+  },
+  "is_open": {
+   "open": true
+  }
+ },
+ "example": {
+  "in": {
+   "d_road": [
+    [
+     1009.0,
+     510.6,
+     373.7
+    ],
+    [
+     432.6,
+     1369.0,
+     571.5
+    ],
+    [
+     1080.0,
+     194.6,
+     1458.0
+    ],
+    [
+     957.2,
+     149.8,
+     373.6
+    ]
+   ],
+   "is_open": [
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "out": {
+   "serves": [
+    [
+     0.0,
+     1.0,
+     1.0
+    ],
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "serve_km": [
+    432.6,
+    510.6,
+    373.7
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

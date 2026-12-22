@@ -1,0 +1,83 @@
+{
+ "id": "WLD-01",
+ "name": "Road distance after detours",
+ "does": "Lengthens the road to any place a disruption cuts off, by the detour of that scenario.",
+ "family": "world",
+ "group": "WLD",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "d_road_plain",
+   "axes": "soji",
+   "unit": "km"
+  },
+  {
+   "name": "world_detour",
+   "axes": "si"
+  }
+ ],
+ "gives": [
+  {
+   "name": "d_road",
+   "axes": "soji",
+   "unit": "km"
+  }
+ ],
+ "twin": "js",
+ "dims": {
+  "j": 2,
+  "i": 3
+ },
+ "draw": {
+  "d_road_plain": {
+   "range": [
+    5.0,
+    1500.0
+   ]
+  },
+  "world_detour": {
+   "range": [
+    1.0,
+    2.5
+   ]
+  }
+ },
+ "helper": true,
+ "example": {
+  "in": {
+   "d_road_plain": [
+    [
+     1379.0,
+     1025.0,
+     657.5
+    ],
+    [
+     797.0,
+     1050.0,
+     1400.0
+    ]
+   ],
+   "world_detour": [
+    1.458,
+    1.897,
+    2.295
+   ]
+  },
+  "out": {
+   "d_road": [
+    [
+     2010.5819999999999,
+     1944.425,
+     1508.9624999999999
+    ],
+    [
+     1162.026,
+     1991.85,
+     3213.0
+    ]
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

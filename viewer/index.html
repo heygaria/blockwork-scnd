@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>SCND viewer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="viewer.css">
+  <script type="module" src="viewer.js"></script>
+</head>
+<body>
+  <main id="door">
+    <form id="form">
+      <h1>Open a result</h1>
+      <label id="drop"><span id="name">Drop a result file here, or choose one</span><input id="file" type="file" accept=".zip"></label>
+      <div class="stack">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="off" required>
+      </div>
+      <button id="go" disabled>Unlock</button>
+      <p id="wrong" class="bad" role="alert"></p>
+    </form>
+  </main>
+  <header id="top" hidden><h3 id="title"></h3><button id="close" class="second">Close</button></header>
+  <main id="page" hidden><nav id="jump" aria-label="Parts of this result" hidden></nav><div id="panels"></div></main>
+  <footer id="foot" class="small soft" hidden></footer>
+</body>
+</html>

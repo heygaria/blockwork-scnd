@@ -1,0 +1,43 @@
+[project]
+name = "blockwork-scnd"
+version = "0.1.0"
+description = "Design a supply chain network from a library of small functions: assemble an engine, check its numbers, run every scenario, lock the answer."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Suraj Garia" }]
+dependencies = ["numpy>=2.1", "openpyxl>=3.1", "pyarrow>=18", "highspy>=1.8", "cryptography>=44"]
+
+[project.optional-dependencies]
+gpu = ["mlx>=0.22; sys_platform == 'darwin'"]
+
+[project.scripts]
+scnd = "blockwork_scnd.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.9", "playwright>=1.49"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/blockwork_scnd"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"library" = "blockwork_scnd/shipped/library"
+"viewer" = "blockwork_scnd/shipped/viewer"
+"desk" = "blockwork_scnd/shipped/desk"
+".claude/skills" = "blockwork_scnd/shipped/skills"
+"docs" = "blockwork_scnd/shipped/docs"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 180
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501", "SIM108"]

@@ -1,0 +1,130 @@
+{
+ "id": "DEMO-18",
+ "name": "How many hubs",
+ "does": "Picks the hub count with the best result inside the limits, and marks every count too close to call.",
+ "family": "sample",
+ "group": "ANSWER",
+ "stage": "answer",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "counts",
+   "axes": "n"
+  },
+  {
+   "name": "by_count_objective",
+   "axes": "sn"
+  },
+  {
+   "name": "by_count_hard_ok",
+   "axes": "sn"
+  },
+  {
+   "name": "by_count_price",
+   "axes": "sn",
+   "unit": "INR a year"
+  },
+  {
+   "name": "by_count_price_doubt",
+   "axes": "sn",
+   "unit": "INR a year"
+  }
+ ],
+ "gives": [
+  {
+   "name": "n_star",
+   "axes": "s"
+  },
+  {
+   "name": "tie",
+   "axes": "sn"
+  }
+ ],
+ "twin": "js",
+ "dims": {
+  "n": 4
+ },
+ "draw": {
+  "counts": {
+   "counting": 1.0
+  },
+  "by_count_objective": {
+   "range": [
+    10000000.0,
+    900000000.0
+   ]
+  },
+  "by_count_hard_ok": {
+   "pick": [
+    0.0,
+    1.0
+   ]
+  },
+  "by_count_price": {
+   "range": [
+    10000000.0,
+    900000000.0
+   ]
+  },
+  "by_count_price_doubt": {
+   "range": [
+    100000.0,
+    90000000.0
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "counts": [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+   ],
+   "by_count_objective": [
+    818100000.0,
+    604400000.0,
+    383200000.0,
+    145300000.0
+   ],
+   "by_count_hard_ok": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "by_count_price": [
+    831700000.0,
+    684700000.0,
+    849500000.0,
+    66580000.0
+   ],
+   "by_count_price_doubt": [
+    14020000.0,
+    88540000.0,
+    72590000.0,
+    14430000.0
+   ]
+  },
+  "out": {
+   "n_star": 4.0,
+   "tie": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version",
+ "says": [
+  [
+   "n_star == 0",
+   "No count of hubs stays inside every limit at expected numbers."
+  ],
+  [
+   "n_star > 0",
+   "The best count at expected numbers is {n_star:whole}."
+  ]
+ ]
+}

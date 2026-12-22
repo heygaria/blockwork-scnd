@@ -1,0 +1,119 @@
+{
+ "id": "DEMO-01",
+ "name": "Straight-line distance",
+ "does": "The shortest path over the globe between each hub and each place.",
+ "family": "sample",
+ "group": "DISTANCE",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "site_lat",
+   "axes": "oj",
+   "unit": "degrees"
+  },
+  {
+   "name": "site_lon",
+   "axes": "oj",
+   "unit": "degrees"
+  },
+  {
+   "name": "node_lat",
+   "axes": "i",
+   "unit": "degrees"
+  },
+  {
+   "name": "node_lon",
+   "axes": "i",
+   "unit": "degrees"
+  }
+ ],
+ "gives": [
+  {
+   "name": "d_line",
+   "axes": "oji",
+   "unit": "km"
+  }
+ ],
+ "twin": "c",
+ "dims": {
+  "j": 3,
+  "i": 4
+ },
+ "draw": {
+  "site_lat": {
+   "range": [
+    8.0,
+    35.0
+   ]
+  },
+  "site_lon": {
+   "range": [
+    68.0,
+    95.0
+   ]
+  },
+  "node_lat": {
+   "range": [
+    8.0,
+    35.0
+   ]
+  },
+  "node_lon": {
+   "range": [
+    68.0,
+    95.0
+   ]
+  }
+ },
+ "example": {
+  "twin_tolerance": 1e-09,
+  "in": {
+   "site_lat": [
+    16.67,
+    25.07,
+    34.42
+   ],
+   "site_lon": [
+    93.1,
+    90.23,
+    74.21
+   ],
+   "node_lat": [
+    31.75,
+    23.1,
+    22.73,
+    33.35
+   ],
+   "node_lon": [
+    91.56,
+    68.4,
+    89.46,
+    76.44
+   ]
+  },
+  "out": {
+   "d_line": [
+    [
+     1684.0096478532894,
+     2675.8016019845045,
+     773.9996852461782,
+     2494.3464657402255
+    ],
+    [
+     754.0619595284672,
+     2224.4374871665163,
+     271.71341796680855,
+     1621.9869421700093
+    ],
+    [
+     1641.3193887962584,
+     1379.524989022356,
+     1972.2292323879226,
+     237.75099534385038
+    ]
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

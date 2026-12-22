@@ -1,0 +1,64 @@
+{
+ "id": "WLD-05",
+ "name": "Wages after a shock",
+ "does": "Moves every hub's wage by the same share, as a labour shortage would.",
+ "family": "world",
+ "group": "WLD",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "wage_rate",
+   "axes": "soj",
+   "unit": "INR a month"
+  },
+  {
+   "name": "world_wage",
+   "axes": "s"
+  }
+ ],
+ "gives": [
+  {
+   "name": "wage_now",
+   "axes": "soj",
+   "unit": "INR a month"
+  }
+ ],
+ "twin": "js",
+ "dims": {
+  "j": 3
+ },
+ "draw": {
+  "wage_rate": {
+   "range": [
+    8000.0,
+    60000.0
+   ]
+  },
+  "world_wage": {
+   "range": [
+    0.9,
+    1.5
+   ]
+  }
+ },
+ "helper": true,
+ "example": {
+  "in": {
+   "wage_rate": [
+    29000.0,
+    27200.0,
+    19270.0
+   ],
+   "world_wage": 1.134
+  },
+  "out": {
+   "wage_now": [
+    32886.0,
+    30844.799999999996,
+    21852.179999999997
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

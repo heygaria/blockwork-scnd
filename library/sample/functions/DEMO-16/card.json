@@ -1,0 +1,86 @@
+{
+ "id": "DEMO-16",
+ "name": "Goal: lowest yearly cost",
+ "does": "Looks for the cheapest network that keeps the promise and stays inside the budget.",
+ "family": "sample",
+ "group": "GOAL",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "price",
+   "axes": "so",
+   "unit": "INR a year"
+  },
+  {
+   "name": "coverage",
+   "axes": "so",
+   "optional": true
+  },
+  {
+   "name": "promise_share",
+   "axes": "",
+   "optional": true
+  },
+  {
+   "name": "budget",
+   "axes": "",
+   "unit": "INR a year",
+   "optional": true
+  }
+ ],
+ "gives": [
+  {
+   "name": "objective",
+   "axes": "so"
+  },
+  {
+   "name": "hard_ok",
+   "axes": "so"
+  }
+ ],
+ "slot": "goal",
+ "when": "goal == 'cheapest'",
+ "twin": "js",
+ "draw": {
+  "price": {
+   "range": [
+    10000000.0,
+    900000000.0
+   ]
+  },
+  "coverage": {
+   "maybe": 0.7,
+   "range": [
+    0.0,
+    1.0
+   ]
+  },
+  "promise_share": {
+   "range": [
+    0.5,
+    1.0
+   ]
+  },
+  "budget": {
+   "maybe": 0.6,
+   "range": [
+    10000000.0,
+    900000000.0
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "price": 229300000.0,
+   "coverage": 0.002661,
+   "promise_share": 0.5378,
+   "budget": 653800000.0
+  },
+  "out": {
+   "objective": 229300000.0,
+   "hard_ok": 0.0
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

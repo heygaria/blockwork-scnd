@@ -1,0 +1,109 @@
+{
+ "id": "WLD-06",
+ "name": "Demand after a shock",
+ "does": "Scales yearly tonnes and trips together, so trucks stay as full as before.",
+ "family": "world",
+ "group": "WLD",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "trips",
+   "axes": "i",
+   "unit": "trips a year"
+  },
+  {
+   "name": "volume",
+   "axes": "im",
+   "unit": "tonnes a year"
+  },
+  {
+   "name": "world_demand",
+   "axes": "s"
+  }
+ ],
+ "gives": [
+  {
+   "name": "trips_now",
+   "axes": "si",
+   "unit": "trips a year"
+  },
+  {
+   "name": "volume_now",
+   "axes": "sim",
+   "unit": "tonnes a year"
+  }
+ ],
+ "twin": "js",
+ "dims": {
+  "i": 3,
+  "m": 2
+ },
+ "draw": {
+  "trips": {
+   "range": [
+    1.0,
+    900.0
+   ]
+  },
+  "volume": {
+   "range": [
+    0.0,
+    5000.0
+   ]
+  },
+  "world_demand": {
+   "range": [
+    0.5,
+    1.6
+   ]
+  }
+ },
+ "helper": true,
+ "example": {
+  "in": {
+   "trips": [
+    222.8,
+    529.3,
+    546.6
+   ],
+   "volume": [
+    [
+     236.8,
+     1737.0
+    ],
+    [
+     692.7,
+     1978.0
+    ],
+    [
+     1934.0,
+     4672.0
+    ]
+   ],
+   "world_demand": 1.437
+  },
+  "out": {
+   "trips_now": [
+    320.16360000000003,
+    760.6041,
+    785.4642000000001
+   ],
+   "volume_now": [
+    [
+     340.2816,
+     2496.069
+    ],
+    [
+     995.4099000000001,
+     2842.386
+    ],
+    [
+     2779.158,
+     6713.664000000001
+    ]
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

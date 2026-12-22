@@ -1,0 +1,82 @@
+{
+ "id": "DEMO-02",
+ "name": "Road distance by one factor",
+ "does": "Multiplies the straight line by one road factor. Simple, and good on highways.",
+ "family": "sample",
+ "group": "DISTANCE",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "d_line",
+   "axes": "oji",
+   "unit": "km"
+  },
+  {
+   "name": "road_factor",
+   "axes": "s"
+  }
+ ],
+ "gives": [
+  {
+   "name": "d_road_plain",
+   "axes": "soji",
+   "unit": "km"
+  }
+ ],
+ "slot": "road",
+ "points": [
+  [
+   "customers >= 15",
+   1.0,
+   "many customers even out the error of one factor"
+  ]
+ ],
+ "twin": "js",
+ "dims": {
+  "j": 2,
+  "i": 2
+ },
+ "draw": {
+  "d_line": {
+   "range": [
+    0.0,
+    2000.0
+   ]
+  },
+  "road_factor": {
+   "range": [
+    1.0,
+    1.6
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "d_line": [
+    [
+     1015.0,
+     61.17
+    ],
+    [
+     917.7,
+     1706.0
+    ]
+   ],
+   "road_factor": 1.537
+  },
+  "out": {
+   "d_road_plain": [
+    [
+     1560.0549999999998,
+     94.01829
+    ],
+    [
+     1410.5049,
+     2622.122
+    ]
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

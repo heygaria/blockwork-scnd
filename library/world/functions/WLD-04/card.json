@@ -1,0 +1,62 @@
+{
+ "id": "WLD-04",
+ "name": "Rent after a shock",
+ "does": "Moves every hub's rent by the same share, as a tight warehouse market would.",
+ "family": "world",
+ "group": "WLD",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "rent_rate",
+   "axes": "soj"
+  },
+  {
+   "name": "world_rent",
+   "axes": "s"
+  }
+ ],
+ "gives": [
+  {
+   "name": "rent_now",
+   "axes": "soj"
+  }
+ ],
+ "twin": "js",
+ "dims": {
+  "j": 3
+ },
+ "draw": {
+  "rent_rate": {
+   "range": [
+    5.0,
+    60.0
+   ]
+  },
+  "world_rent": {
+   "range": [
+    0.8,
+    1.6
+   ]
+  }
+ },
+ "helper": true,
+ "example": {
+  "in": {
+   "rent_rate": [
+    14.48,
+    53.39,
+    8.466
+   ],
+   "world_rent": 1.487
+  },
+  "out": {
+   "rent_now": [
+    21.531760000000002,
+    79.39093000000001,
+    12.588942
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

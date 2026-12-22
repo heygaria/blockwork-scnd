@@ -1,0 +1,618 @@
+{
+ "title": "Kettles across India (sample)",
+ "sample": true,
+ "goal": "cheapest",
+ "promise": {
+  "hours": 48,
+  "share": 0.7
+ },
+ "budget": null,
+ "counts": {
+  "min": 1,
+  "max": 4
+ },
+ "must_keep": [],
+ "exclude": [],
+ "rules": [],
+ "facts": {
+  "has_season": true,
+  "industry": "consumer goods"
+ },
+ "numbers_source": "Invented for the sample",
+ "numbers_grade": "D",
+ "categories": [
+  {
+   "id": "kettles",
+   "name": "Kettles",
+   "unit_kg": 1.4,
+   "unit_m3": 0.009
+  },
+  {
+   "id": "cookers",
+   "name": "Pressure cookers",
+   "unit_kg": 2.8,
+   "unit_m3": 0.016
+  }
+ ],
+ "nodes": [
+  {
+   "id": "delhi",
+   "name": "Delhi",
+   "kind": "customer",
+   "lat": 28.61,
+   "lon": 77.21,
+   "region": "North",
+   "trips": 679,
+   "orders": 32765,
+   "volume": {
+    "kettles": 1568.9,
+    "cookers": 1283.7
+   }
+  },
+  {
+   "id": "jaipur",
+   "name": "Jaipur",
+   "kind": "customer",
+   "lat": 26.91,
+   "lon": 75.79,
+   "region": "North",
+   "trips": 209,
+   "orders": 8876,
+   "volume": {
+    "kettles": 483.3,
+    "cookers": 395.4
+   }
+  },
+  {
+   "id": "lucknow",
+   "name": "Lucknow",
+   "kind": "customer",
+   "lat": 26.85,
+   "lon": 80.95,
+   "region": "North",
+   "trips": 204,
+   "orders": 9832,
+   "volume": {
+    "kettles": 471.0,
+    "cookers": 385.4
+   }
+  },
+  {
+   "id": "chandigarh",
+   "name": "Chandigarh",
+   "kind": "customer",
+   "lat": 30.73,
+   "lon": 76.78,
+   "region": "North",
+   "trips": 110,
+   "orders": 5526,
+   "volume": {
+    "kettles": 255.1,
+    "cookers": 208.7
+   }
+  },
+  {
+   "id": "kanpur",
+   "name": "Kanpur",
+   "kind": "customer",
+   "lat": 26.45,
+   "lon": 80.33,
+   "region": "North",
+   "trips": 132,
+   "orders": 6703,
+   "volume": {
+    "kettles": 304.7,
+    "cookers": 249.3
+   }
+  },
+  {
+   "id": "agra",
+   "name": "Agra",
+   "kind": "customer",
+   "lat": 27.18,
+   "lon": 78.01,
+   "region": "North",
+   "trips": 79,
+   "orders": 3685,
+   "volume": {
+    "kettles": 181.9,
+    "cookers": 148.8
+   }
+  },
+  {
+   "id": "mumbai",
+   "name": "Mumbai",
+   "kind": "customer",
+   "lat": 19.08,
+   "lon": 72.88,
+   "region": "West",
+   "trips": 669,
+   "orders": 38211,
+   "volume": {
+    "kettles": 1545.2,
+    "cookers": 1264.3
+   }
+  },
+  {
+   "id": "pune",
+   "name": "Pune",
+   "kind": "customer",
+   "lat": 18.52,
+   "lon": 73.86,
+   "region": "West",
+   "trips": 334,
+   "orders": 12251,
+   "volume": {
+    "kettles": 771.2,
+    "cookers": 631.0
+   }
+  },
+  {
+   "id": "ahmedabad",
+   "name": "Ahmedabad",
+   "kind": "customer",
+   "lat": 23.02,
+   "lon": 72.57,
+   "region": "West",
+   "trips": 329,
+   "orders": 16603,
+   "volume": {
+    "kettles": 759.8,
+    "cookers": 621.7
+   }
+  },
+  {
+   "id": "surat",
+   "name": "Surat",
+   "kind": "customer",
+   "lat": 21.17,
+   "lon": 72.83,
+   "region": "West",
+   "trips": 199,
+   "orders": 9416,
+   "volume": {
+    "kettles": 459.2,
+    "cookers": 375.7
+   }
+  },
+  {
+   "id": "nagpur",
+   "name": "Nagpur",
+   "kind": "customer",
+   "lat": 21.15,
+   "lon": 79.09,
+   "region": "West",
+   "trips": 120,
+   "orders": 4836,
+   "volume": {
+    "kettles": 276.7,
+    "cookers": 226.4
+   }
+  },
+  {
+   "id": "indore",
+   "name": "Indore",
+   "kind": "customer",
+   "lat": 22.72,
+   "lon": 75.86,
+   "region": "West",
+   "trips": 119,
+   "orders": 4531,
+   "volume": {
+    "kettles": 273.8,
+    "cookers": 224.0
+   }
+  },
+  {
+   "id": "nashik",
+   "name": "Nashik",
+   "kind": "customer",
+   "lat": 19.99,
+   "lon": 73.79,
+   "region": "West",
+   "trips": 70,
+   "orders": 3139,
+   "volume": {
+    "kettles": 162.5,
+    "cookers": 133.0
+   }
+  },
+  {
+   "id": "bengaluru",
+   "name": "Bengaluru",
+   "kind": "customer",
+   "lat": 12.97,
+   "lon": 77.59,
+   "region": "South",
+   "trips": 582,
+   "orders": 29567,
+   "volume": {
+    "kettles": 1345.4,
+    "cookers": 1100.8
+   }
+  },
+  {
+   "id": "chennai",
+   "name": "Chennai",
+   "kind": "customer",
+   "lat": 13.08,
+   "lon": 80.27,
+   "region": "South",
+   "trips": 466,
+   "orders": 25013,
+   "volume": {
+    "kettles": 1076.0,
+    "cookers": 880.4
+   }
+  },
+  {
+   "id": "hyderabad",
+   "name": "Hyderabad",
+   "kind": "customer",
+   "lat": 17.39,
+   "lon": 78.49,
+   "region": "South",
+   "trips": 495,
+   "orders": 24291,
+   "volume": {
+    "kettles": 1142.9,
+    "cookers": 935.1
+   }
+  },
+  {
+   "id": "kochi",
+   "name": "Kochi",
+   "kind": "customer",
+   "lat": 9.93,
+   "lon": 76.27,
+   "region": "South",
+   "trips": 129,
+   "orders": 6390,
+   "volume": {
+    "kettles": 297.0,
+    "cookers": 243.0
+   }
+  },
+  {
+   "id": "coimbatore",
+   "name": "Coimbatore",
+   "kind": "customer",
+   "lat": 11.02,
+   "lon": 76.96,
+   "region": "South",
+   "trips": 138,
+   "orders": 5923,
+   "volume": {
+    "kettles": 319.0,
+    "cookers": 261.0
+   }
+  },
+  {
+   "id": "visakhapatnam",
+   "name": "Visakhapatnam",
+   "kind": "customer",
+   "lat": 17.69,
+   "lon": 83.22,
+   "region": "South",
+   "trips": 118,
+   "orders": 5991,
+   "volume": {
+    "kettles": 272.1,
+    "cookers": 222.7
+   }
+  },
+  {
+   "id": "madurai",
+   "name": "Madurai",
+   "kind": "customer",
+   "lat": 9.93,
+   "lon": 78.12,
+   "region": "South",
+   "trips": 80,
+   "orders": 3791,
+   "volume": {
+    "kettles": 185.0,
+    "cookers": 151.4
+   }
+  },
+  {
+   "id": "kolkata",
+   "name": "Kolkata",
+   "kind": "customer",
+   "lat": 22.57,
+   "lon": 88.36,
+   "region": "East",
+   "trips": 433,
+   "orders": 18729,
+   "volume": {
+    "kettles": 1001.1,
+    "cookers": 819.1
+   }
+  },
+  {
+   "id": "patna",
+   "name": "Patna",
+   "kind": "customer",
+   "lat": 25.59,
+   "lon": 85.14,
+   "region": "East",
+   "trips": 144,
+   "orders": 5797,
+   "volume": {
+    "kettles": 331.9,
+    "cookers": 271.5
+   }
+  },
+  {
+   "id": "bhubaneswar",
+   "name": "Bhubaneswar",
+   "kind": "customer",
+   "lat": 20.3,
+   "lon": 85.82,
+   "region": "East",
+   "trips": 102,
+   "orders": 4321,
+   "volume": {
+    "kettles": 234.6,
+    "cookers": 192.0
+   }
+  },
+  {
+   "id": "guwahati",
+   "name": "Guwahati",
+   "kind": "customer",
+   "lat": 26.14,
+   "lon": 91.74,
+   "region": "East",
+   "trips": 80,
+   "orders": 3341,
+   "volume": {
+    "kettles": 185.3,
+    "cookers": 151.6
+   }
+  },
+  {
+   "id": "ranchi",
+   "name": "Ranchi",
+   "kind": "customer",
+   "lat": 23.34,
+   "lon": 85.31,
+   "region": "East",
+   "trips": 82,
+   "orders": 3986,
+   "volume": {
+    "kettles": 189.1,
+    "cookers": 154.7
+   }
+  },
+  {
+   "id": "baddi",
+   "name": "Factory, Baddi",
+   "kind": "factory",
+   "lat": 30.96,
+   "lon": 76.79,
+   "region": "North",
+   "trips": 783,
+   "volume": {
+    "kettles": 7751.1,
+    "cookers": 6341.8
+   }
+  },
+  {
+   "id": "hosur",
+   "name": "Factory, Hosur",
+   "kind": "factory",
+   "lat": 12.74,
+   "lon": 77.83,
+   "region": "South",
+   "trips": 641,
+   "volume": {
+    "kettles": 6341.8,
+    "cookers": 5188.7
+   }
+  }
+ ],
+ "hubs": [
+  {
+   "id": "bhiwandi",
+   "belt": "Bhiwandi",
+   "lat": 19.3,
+   "lon": 73.06,
+   "region": "West",
+   "numbers": {
+    "rent_rate": [
+     230,
+     270,
+     330
+    ]
+   }
+  },
+  {
+   "id": "chakan",
+   "belt": "Chakan",
+   "lat": 18.76,
+   "lon": 73.86,
+   "region": "West",
+   "numbers": {
+    "rent_rate": [
+     210,
+     245,
+     300
+    ]
+   }
+  },
+  {
+   "id": "luhari",
+   "belt": "Luhari",
+   "lat": 28.35,
+   "lon": 76.75,
+   "region": "North",
+   "numbers": {
+    "rent_rate": [
+     190,
+     225,
+     275
+    ]
+   }
+  },
+  {
+   "id": "rajpura",
+   "belt": "Rajpura",
+   "lat": 30.48,
+   "lon": 76.59,
+   "region": "North",
+   "numbers": {
+    "rent_rate": [
+     160,
+     190,
+     235
+    ]
+   }
+  },
+  {
+   "id": "nelamangala",
+   "belt": "Nelamangala",
+   "lat": 13.1,
+   "lon": 77.39,
+   "region": "South",
+   "numbers": {
+    "rent_rate": [
+     215,
+     250,
+     310
+    ]
+   }
+  },
+  {
+   "id": "sriperumbudur",
+   "belt": "Sriperumbudur",
+   "lat": 12.97,
+   "lon": 79.95,
+   "region": "South",
+   "numbers": {
+    "rent_rate": [
+     205,
+     240,
+     300
+    ]
+   }
+  },
+  {
+   "id": "medchal",
+   "belt": "Medchal",
+   "lat": 17.63,
+   "lon": 78.48,
+   "region": "South",
+   "numbers": {
+    "rent_rate": [
+     185,
+     215,
+     270
+    ]
+   }
+  },
+  {
+   "id": "dankuni",
+   "belt": "Dankuni",
+   "lat": 22.68,
+   "lon": 88.29,
+   "region": "East",
+   "numbers": {
+    "rent_rate": [
+     180,
+     210,
+     265
+    ]
+   }
+  },
+  {
+   "id": "butibori",
+   "belt": "Butibori",
+   "lat": 20.93,
+   "lon": 79.0,
+   "region": "West",
+   "numbers": {
+    "rent_rate": [
+     140,
+     170,
+     215
+    ]
+   }
+  },
+  {
+   "id": "sanand",
+   "belt": "Sanand",
+   "lat": 22.99,
+   "lon": 72.38,
+   "region": "West",
+   "numbers": {
+    "rent_rate": [
+     170,
+     200,
+     250
+    ]
+   }
+  }
+ ],
+ "trucks": [
+  {
+   "id": "out-7t",
+   "name": "7-tonne truck",
+   "job": "out",
+   "numbers": {
+    "rate_out": [
+     5,
+     6.5,
+     8.5
+    ],
+    "min_out": [
+     2500,
+     3000,
+     3800
+    ],
+    "payload_out": 7
+   }
+  },
+  {
+   "id": "out-3t",
+   "name": "3-tonne truck",
+   "job": "out",
+   "numbers": {
+    "rate_out": [
+     8.5,
+     10.5,
+     13.5
+    ],
+    "min_out": [
+     1500,
+     1800,
+     2300
+    ],
+    "payload_out": 3
+   }
+  },
+  {
+   "id": "in-20t",
+   "name": "20-tonne trailer",
+   "job": "in",
+   "numbers": {
+    "rate_in": [
+     2.2,
+     2.8,
+     3.5
+    ],
+    "min_in": [
+     9000,
+     12000,
+     15000
+    ],
+    "payload_in": 20
+   }
+  }
+ ],
+ "disruptions": [
+  "highway-flood",
+  "fuel-jump",
+  "port-queue"
+ ]
+}

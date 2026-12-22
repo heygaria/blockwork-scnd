@@ -1,0 +1,105 @@
+{
+ "id": "DEMO-14",
+ "name": "Yearly price",
+ "does": "Adds the four costs and the margin, and states how far the total could be off.",
+ "family": "sample",
+ "group": "COST",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "cost_freight",
+   "axes": "so",
+   "unit": "INR a year"
+  },
+  {
+   "name": "cost_rent",
+   "axes": "so",
+   "unit": "INR a year"
+  },
+  {
+   "name": "cost_handling",
+   "axes": "so",
+   "unit": "INR a year"
+  },
+  {
+   "name": "cost_fixed",
+   "axes": "so",
+   "unit": "INR a year"
+  },
+  {
+   "name": "margin",
+   "axes": "s"
+  },
+  {
+   "name": "cost_doubt",
+   "axes": "s"
+  }
+ ],
+ "gives": [
+  {
+   "name": "price",
+   "axes": "so",
+   "unit": "INR a year"
+  },
+  {
+   "name": "price_doubt",
+   "axes": "so",
+   "unit": "INR a year"
+  }
+ ],
+ "twin": "js",
+ "draw": {
+  "cost_freight": {
+   "range": [
+    1000000.0,
+    900000000.0
+   ]
+  },
+  "cost_rent": {
+   "range": [
+    1000000.0,
+    90000000.0
+   ]
+  },
+  "cost_handling": {
+   "range": [
+    1000000.0,
+    90000000.0
+   ]
+  },
+  "cost_fixed": {
+   "range": [
+    1000000.0,
+    90000000.0
+   ]
+  },
+  "margin": {
+   "range": [
+    0.0,
+    0.3
+   ]
+  },
+  "cost_doubt": {
+   "range": [
+    0.0,
+    0.3
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "cost_freight": 399800000.0,
+   "cost_rent": 87260000.0,
+   "cost_handling": 86120000.0,
+   "cost_fixed": 67290000.0,
+   "margin": 0.0763,
+   "cost_doubt": 0.1044
+  },
+  "out": {
+   "price": 689337861.0,
+   "price_doubt": 71966872.6884
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

@@ -1,0 +1,110 @@
+{
+ "id": "DEMO-03",
+ "name": "Road distance along a grid",
+ "does": "Adds the north-south and east-west parts, as if every road ran on a grid. Good inside cities.",
+ "family": "sample",
+ "group": "DISTANCE",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "site_lat",
+   "axes": "oj",
+   "unit": "degrees"
+  },
+  {
+   "name": "site_lon",
+   "axes": "oj",
+   "unit": "degrees"
+  },
+  {
+   "name": "node_lat",
+   "axes": "i",
+   "unit": "degrees"
+  },
+  {
+   "name": "node_lon",
+   "axes": "i",
+   "unit": "degrees"
+  }
+ ],
+ "gives": [
+  {
+   "name": "d_road_plain",
+   "axes": "oji",
+   "unit": "km"
+  }
+ ],
+ "slot": "road",
+ "points": [
+  [
+   "customers < 15",
+   1.0,
+   "few customers, so each road matters more"
+  ]
+ ],
+ "twin": "js",
+ "dims": {
+  "j": 2,
+  "i": 2
+ },
+ "draw": {
+  "site_lat": {
+   "range": [
+    8.0,
+    35.0
+   ]
+  },
+  "site_lon": {
+   "range": [
+    68.0,
+    95.0
+   ]
+  },
+  "node_lat": {
+   "range": [
+    8.0,
+    35.0
+   ]
+  },
+  "node_lon": {
+   "range": [
+    68.0,
+    95.0
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "site_lat": [
+    20.08,
+    32.06
+   ],
+   "site_lon": [
+    75.57,
+    89.92
+   ],
+   "node_lat": [
+    33.59,
+    24.54
+   ],
+   "node_lon": [
+    74.16,
+    72.6
+   ]
+  },
+  "out": {
+   "d_road_plain": [
+    [
+     1642.2191050358877,
+     801.4935851891332
+    ],
+    [
+     1642.824687067555,
+     2532.0092952209907
+    ]
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

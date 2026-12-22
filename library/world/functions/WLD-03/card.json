@@ -1,0 +1,103 @@
+{
+ "id": "WLD-03",
+ "name": "Truck rates after a shock",
+ "does": "Raises or lowers truck rates and minimum charges together, as a fuel or capacity shock would.",
+ "family": "world",
+ "group": "WLD",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "rate_out",
+   "axes": "so"
+  },
+  {
+   "name": "min_out",
+   "axes": "so",
+   "unit": "INR"
+  },
+  {
+   "name": "rate_in",
+   "axes": "so"
+  },
+  {
+   "name": "min_in",
+   "axes": "so",
+   "unit": "INR"
+  },
+  {
+   "name": "world_freight",
+   "axes": "s"
+  }
+ ],
+ "gives": [
+  {
+   "name": "rate_out_now",
+   "axes": "so"
+  },
+  {
+   "name": "min_out_now",
+   "axes": "so",
+   "unit": "INR"
+  },
+  {
+   "name": "rate_in_now",
+   "axes": "so"
+  },
+  {
+   "name": "min_in_now",
+   "axes": "so",
+   "unit": "INR"
+  }
+ ],
+ "twin": "js",
+ "draw": {
+  "rate_out": {
+   "range": [
+    1.0,
+    20.0
+   ]
+  },
+  "min_out": {
+   "range": [
+    500.0,
+    30000.0
+   ]
+  },
+  "rate_in": {
+   "range": [
+    1.0,
+    20.0
+   ]
+  },
+  "min_in": {
+   "range": [
+    500.0,
+    30000.0
+   ]
+  },
+  "world_freight": {
+   "range": [
+    0.7,
+    2.0
+   ]
+  }
+ },
+ "helper": true,
+ "example": {
+  "in": {
+   "rate_out": 5.406,
+   "min_out": 11290.0,
+   "rate_in": 9.809,
+   "min_in": 2888.0,
+   "world_freight": 0.7468
+  },
+  "out": {
+   "rate_out_now": 4.0372008,
+   "min_out_now": 8431.372,
+   "rate_in_now": 7.3253612,
+   "min_in_now": 2156.7584
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

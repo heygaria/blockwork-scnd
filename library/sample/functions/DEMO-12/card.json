@@ -1,0 +1,129 @@
+{
+ "id": "DEMO-12",
+ "name": "Freight by hired truck",
+ "does": "Pays for the whole truck both ways, full or empty, as a dedicated fleet does.",
+ "family": "sample",
+ "group": "FREIGHT",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "serve_km",
+   "axes": "soi",
+   "unit": "km"
+  },
+  {
+   "name": "trips_now",
+   "axes": "si"
+  },
+  {
+   "name": "is_customer",
+   "axes": "i"
+  },
+  {
+   "name": "rate_out_now",
+   "axes": "so"
+  },
+  {
+   "name": "payload_out",
+   "axes": "so",
+   "unit": "tonnes"
+  },
+  {
+   "name": "rate_in_now",
+   "axes": "so"
+  },
+  {
+   "name": "payload_in",
+   "axes": "so",
+   "unit": "tonnes"
+  }
+ ],
+ "gives": [
+  {
+   "name": "lane_cost",
+   "axes": "soi",
+   "unit": "INR a year"
+  }
+ ],
+ "slot": "freight",
+ "twin": "js",
+ "dims": {
+  "i": 3
+ },
+ "draw": {
+  "serve_km": {
+   "range": [
+    1.0,
+    1500.0
+   ]
+  },
+  "trips_now": {
+   "range": [
+    1.0,
+    400.0
+   ]
+  },
+  "is_customer": {
+   "pick": [
+    0.0,
+    1.0
+   ]
+  },
+  "rate_out_now": {
+   "range": [
+    2.0,
+    15.0
+   ]
+  },
+  "payload_out": {
+   "range": [
+    1.0,
+    20.0
+   ]
+  },
+  "rate_in_now": {
+   "range": [
+    1.0,
+    6.0
+   ]
+  },
+  "payload_in": {
+   "range": [
+    5.0,
+    30.0
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "serve_km": [
+    48.05,
+    269.1,
+    1412.0
+   ],
+   "trips_now": [
+    371.9,
+    265.2,
+    295.6
+   ],
+   "is_customer": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "rate_out_now": 14.34,
+   "payload_out": 8.895,
+   "rate_in_now": 1.726,
+   "payload_in": 19.64
+  },
+  "out": {
+   "lane_cost": [
+    1211523.4951576,
+    18205906.873752,
+    106479064.24992
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

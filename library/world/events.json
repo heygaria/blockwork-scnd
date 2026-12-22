@@ -1,0 +1,79 @@
+[
+ {
+  "id": "highway-flood",
+  "name": "Highway flooding in the south",
+  "kind": "road",
+  "story": "Monsoon water closes a main road, and trucks take the long way round.",
+  "applies": {
+   "regions": [
+    "South"
+   ],
+   "sides": [
+    "out",
+    "in"
+   ]
+  },
+  "likelihood": {
+   "off": 0.6,
+   "good": 0.2,
+   "mid": 0.15,
+   "worst": 0.05
+  },
+  "effects": {
+   "detour": [
+    1.08,
+    1.25,
+    1.6
+   ],
+   "delay_days": [
+    0.5,
+    1.5,
+    4
+   ]
+  },
+  "source": "Invented for the sample",
+  "grade": "D"
+ },
+ {
+  "id": "fuel-jump",
+  "name": "Fuel price jump",
+  "kind": "price",
+  "story": "Diesel rises and every truck rate follows.",
+  "likelihood": {
+   "off": 0.55,
+   "good": 0.25,
+   "mid": 0.15,
+   "worst": 0.05
+  },
+  "effects": {
+   "freight": [
+    1.04,
+    1.1,
+    1.25
+   ]
+  },
+  "source": "Invented for the sample",
+  "grade": "D"
+ },
+ {
+  "id": "port-queue",
+  "name": "Port queue",
+  "kind": "port",
+  "story": "Ships wait outside the port and parts arrive late, so hubs hold more stock.",
+  "likelihood": {
+   "off": 0.7,
+   "good": 0.15,
+   "mid": 0.1,
+   "worst": 0.05
+  },
+  "effects": {
+   "delay_days": [
+    2,
+    5,
+    12
+   ]
+  },
+  "source": "Invented for the sample",
+  "grade": "D"
+ }
+]

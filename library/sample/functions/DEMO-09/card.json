@@ -1,0 +1,86 @@
+{
+ "id": "DEMO-09",
+ "name": "Space from tonnes a square metre",
+ "does": "Divides stock by the tonnes a square metre holds, aisles included.",
+ "family": "sample",
+ "group": "SPACE",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "stock_peak",
+   "axes": "sojm",
+   "unit": "tonnes"
+  },
+  {
+   "name": "tonnes_per_m2",
+   "axes": "sm"
+  },
+  {
+   "name": "is_open",
+   "axes": "oj"
+  }
+ ],
+ "gives": [
+  {
+   "name": "area_site",
+   "axes": "soj",
+   "unit": "m2"
+  }
+ ],
+ "slot": "space",
+ "twin": "js",
+ "dims": {
+  "j": 2,
+  "m": 3
+ },
+ "draw": {
+  "stock_peak": {
+   "range": [
+    0.0,
+    900.0
+   ]
+  },
+  "tonnes_per_m2": {
+   "range": [
+    0.2,
+    2.0
+   ]
+  },
+  "is_open": {
+   "open": true
+  }
+ },
+ "example": {
+  "in": {
+   "stock_peak": [
+    [
+     12.77,
+     839.3,
+     11.37
+    ],
+    [
+     586.8,
+     329.0,
+     468.3
+    ]
+   ],
+   "tonnes_per_m2": [
+    1.937,
+    1.286,
+    1.809
+   ],
+   "is_open": [
+    1.0,
+    1.0
+   ]
+  },
+  "out": {
+   "area_site": [
+    665.5217664609197,
+    817.6470373550043
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

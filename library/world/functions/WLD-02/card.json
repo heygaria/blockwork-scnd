@@ -1,0 +1,65 @@
+{
+ "id": "WLD-02",
+ "name": "Stock cover after delays",
+ "does": "Adds the days a disruption delays supply to the days of safety cover, since stock must last through the gap.",
+ "family": "world",
+ "group": "WLD",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "safety_days",
+   "axes": "sm",
+   "unit": "days"
+  },
+  {
+   "name": "world_delay_days",
+   "axes": "s",
+   "unit": "days"
+  }
+ ],
+ "gives": [
+  {
+   "name": "cover_days",
+   "axes": "sm",
+   "unit": "days"
+  }
+ ],
+ "twin": "js",
+ "dims": {
+  "m": 3
+ },
+ "draw": {
+  "safety_days": {
+   "range": [
+    0.0,
+    30.0
+   ]
+  },
+  "world_delay_days": {
+   "range": [
+    0.0,
+    20.0
+   ]
+  }
+ },
+ "helper": true,
+ "example": {
+  "in": {
+   "safety_days": [
+    23.9,
+    12.84,
+    13.47
+   ],
+   "world_delay_days": 11.53
+  },
+  "out": {
+   "cover_days": [
+    35.43,
+    24.369999999999997,
+    25.0
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

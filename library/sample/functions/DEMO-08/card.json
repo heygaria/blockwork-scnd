@@ -1,0 +1,89 @@
+{
+ "id": "DEMO-08",
+ "name": "Festive peak",
+ "does": "Raises stock to the busiest weeks of the year, so the hub is sized for its fullest day.",
+ "family": "sample",
+ "group": "STOCK",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "stock",
+   "axes": "sojm",
+   "unit": "tonnes"
+  },
+  {
+   "name": "peak_factor",
+   "axes": "sm"
+  }
+ ],
+ "gives": [
+  {
+   "name": "stock_peak",
+   "axes": "sojm",
+   "unit": "tonnes"
+  }
+ ],
+ "always": false,
+ "if_left_out": "Space then follows the average week and runs out in the peak.",
+ "when_off": {
+  "stock_peak": "stock"
+ },
+ "points": [
+  [
+   "has_season == True",
+   2.0,
+   "demand has a busy season"
+  ]
+ ],
+ "twin": "js",
+ "dims": {
+  "j": 2,
+  "m": 2
+ },
+ "draw": {
+  "stock": {
+   "range": [
+    0.0,
+    900.0
+   ]
+  },
+  "peak_factor": {
+   "range": [
+    1.0,
+    2.0
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "stock": [
+    [
+     385.7,
+     891.6
+    ],
+    [
+     319.1,
+     322.5
+    ]
+   ],
+   "peak_factor": [
+    1.916,
+    1.839
+   ]
+  },
+  "out": {
+   "stock_peak": [
+    [
+     739.0011999999999,
+     1639.6524
+    ],
+    [
+     611.3956000000001,
+     593.0775
+    ]
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}

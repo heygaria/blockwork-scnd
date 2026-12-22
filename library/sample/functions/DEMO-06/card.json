@@ -1,0 +1,101 @@
+{
+ "id": "DEMO-06",
+ "name": "Stock from days of cover",
+ "does": "Holds the same days of stock at every hub, whatever their number.",
+ "family": "sample",
+ "group": "STOCK",
+ "stage": "network",
+ "version": "1.0.0",
+ "needs": [
+  {
+   "name": "site_volume",
+   "axes": "sojm",
+   "unit": "tonnes a year"
+  },
+  {
+   "name": "cycle_days",
+   "axes": "sm",
+   "unit": "days"
+  },
+  {
+   "name": "cover_days",
+   "axes": "sm",
+   "unit": "days"
+  }
+ ],
+ "gives": [
+  {
+   "name": "stock",
+   "axes": "sojm",
+   "unit": "tonnes"
+  }
+ ],
+ "slot": "stock",
+ "points": [
+  [
+   "n_max <= 2",
+   1.0,
+   "one or two hubs share little safety stock"
+  ]
+ ],
+ "twin": "js",
+ "dims": {
+  "j": 2,
+  "m": 2
+ },
+ "draw": {
+  "site_volume": {
+   "range": [
+    0.0,
+    9000.0
+   ]
+  },
+  "cycle_days": {
+   "range": [
+    1.0,
+    30.0
+   ]
+  },
+  "cover_days": {
+   "range": [
+    0.0,
+    30.0
+   ]
+  }
+ },
+ "example": {
+  "in": {
+   "site_volume": [
+    [
+     2759.0,
+     7812.0
+    ],
+    [
+     1327.0,
+     5035.0
+    ]
+   ],
+   "cycle_days": [
+    24.63,
+    27.53
+   ],
+   "cover_days": [
+    14.57,
+    2.613
+   ]
+  },
+  "out": {
+   "stock": [
+    [
+     296.30904109589045,
+     645.1427835616439
+    ],
+    [
+     142.51616438356166,
+     415.80823287671234
+    ]
+   ]
+  }
+ },
+ "example_source": "recorded from the first tested version"
+}
