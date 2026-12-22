@@ -97,6 +97,7 @@ def do_world(args) -> None:
         for event in found:
             if event["id"] not in have:
                 store.add_event(event, "feed")
+                print(f"  {event['name']}: {event['story']}")
         print(f"{len(found)} PortWatch events read, {sum(e['id'] not in have for e in found)} new. {world.PORTWATCH_CREDIT}")
     if args.add:
         for event in json.loads(Path(args.add).read_text(encoding="utf-8")):

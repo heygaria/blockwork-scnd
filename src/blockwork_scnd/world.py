@@ -7,6 +7,7 @@ fact. Disruptions are events with a likelihood and an effect at each level. Clie
 import datetime as dt
 import json
 import sqlite3
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -103,13 +104,14 @@ class World:
 
 
 def portwatch_url() -> str:
-    return f"{PORTWATCH}?{urllib.parse.urlencode({'where': '1=1', 'outFields': '*', 'f': 'json', 'resultRecordCount': '2000'})}"
+    return f"{PORTWATCH}?{urllib.parse.urlencode({'where': '1=1', 'outFields': '*', 'returnGeometry': 'false', 'f': 'json'})}"
 
 
 def read_portwatch(reply: dict, country: str = "India", most: int = 25) -> list[dict]:
     """IMF PortWatch disaster records, as disruptions with cautious grade-C effects a human should check."""
     if "features" not in reply:
-        raise ContractError("PortWatch sent an unexpected answer. Its address or fields may have changed.")
+        said = (reply.get("error") or {}).get("message") or "nothing useful"
+        raise ContractError(f"PortWatch turned the request down. It said: {str(said)[:120]}. Try again in a few minutes.")
     severity = {"RED": (3, 8, 18), "ORANGE": (2, 5, 10), "GREEN": (1, 2, 4)}
     rows = [{k.lower(): v for k, v in f.get("attributes", {}).items()} for f in reply["features"]]
     rows = [r for r in rows if country.lower() in " ".join(str(v) for v in r.values()).lower()]
@@ -120,7 +122,8 @@ def read_portwatch(reply: dict, country: str = "India", most: int = 25) -> list[
         if not name or number is None:
             continue
         days = severity.get(str(row.get("alertlevel", "GREEN")).upper(), severity["GREEN"])
-        ports = row.get("n_affectedports") or 0
+        named = [p for p in str(row.get("affectedports") or "").replace(";", ",").split(",") if p.strip()]
+        ports = row.get("n_affectedports") or len(named)
         out.append(check_event({
             "id": f"portwatch-{number}", "name": str(name)[:80], "kind": "port",
             "story": f"{row.get('eventtype', 'Event')} recorded by PortWatch, {ports} ports affected. Delay days are the frame's estimate from the alert level.",
@@ -130,10 +133,15 @@ def read_portwatch(reply: dict, country: str = "India", most: int = 25) -> list[
     return out
 
 
-def fetch_portwatch(country: str = "India", opener=None) -> list[dict]:
+def fetch_portwatch(country: str = "India", opener=None, waits: tuple = (1, 2, 4, 8)) -> list[dict]:
+    """PortWatch turns good requests down now and then, with a cheerful status and an error inside. So ask again."""
     opener = opener or urllib.request.urlopen
-    with opener(portwatch_url(), timeout=30) as reply:
-        return read_portwatch(json.loads(reply.read()), country)
+    for wait in (*waits, None):
+        with opener(portwatch_url(), timeout=30) as reply:
+            body = json.loads(reply.read())
+        if "features" in body or wait is None:
+            return read_portwatch(body, country)
+        time.sleep(wait)
 
 
 def fetch_ulip(*_args, **_kwargs):

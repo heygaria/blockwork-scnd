@@ -85,8 +85,13 @@ def test_port_feed_becomes_disruptions_that_wait_for_a_person():
 
 
 def test_a_changed_feed_says_so():
-    with pytest.raises(ContractError, match="unexpected answer"):
-        read_portwatch({"error": {"code": 400}})
+    with pytest.raises(ContractError, match="It said: Cannot perform query"):
+        read_portwatch({"error": {"code": 400, "message": "Cannot perform query"}})
+
+
+def test_the_feed_is_asked_again_when_it_stumbles():
+    answers = [{"error": {"code": 400, "message": "Cannot perform query"}}, {"error": {"code": 400}}, FEED]
+    asked = []
 
     class Reply:
         def __enter__(self):
@@ -96,9 +101,15 @@ def test_a_changed_feed_says_so():
             return False
 
         def read(self):
-            return json.dumps(FEED).encode()
+            asked.append(1)
+            return json.dumps(answers[min(len(asked), len(answers)) - 1]).encode()
 
-    assert len(fetch_portwatch(opener=lambda url, timeout: Reply())) == 1
+    assert len(fetch_portwatch(opener=lambda url, timeout: Reply(), waits=(0, 0, 0))) == 1 and len(asked) == 3
+    asked.clear()
+    answers.pop()
+    with pytest.raises(ContractError, match="turned the request down"):
+        fetch_portwatch(opener=lambda url, timeout: Reply(), waits=(0, 0))
+    assert len(asked) == 3
 
 
 def test_best_fact_wins(tmp_path):
