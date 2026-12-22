@@ -150,7 +150,8 @@ class Job:
         width = max(len(r[0]) for r in rows)
         site = np.array([[*r[0], *[-1] * (width - len(r[0]))] for r in rows], dtype=np.int32)
         networks = {"site": site, "out": np.full(len(rows), out), "in": np.full(len(rows), inn), "n": (site >= 0).sum(1)}
-        wide = self._wide(networks, model.expected(), {})
+        # Costs alone: the goal may wait for a number the refine stage is about to give.
+        wide = self._wide(networks, model.expected(), {}, wanted=("cost_freight", "cost_rent", "cost_fixed"))
         freight, rent = np.full(zone.shape, np.inf), np.full(zone.shape, np.inf)
         for name, table in (("cost_freight", freight), ("cost_rent", rent)):
             cost = np.broadcast_to(wide.get(name)[1], (1, len(rows), 1, 1, 1))[0, :, 0, 0, 0]
@@ -183,14 +184,14 @@ class Job:
 
     # --- Scenarios on networks ------------------------------------------------------------------------------------
 
-    def _wide(self, networks: dict, scenarios: dict, kept: dict, xp=np, check: bool = False) -> Values:
+    def _wide(self, networks: dict, scenarios: dict, kept: dict, xp=np, check: bool = False, wanted: tuple = ()) -> Values:
         values = self.model.wide(networks, scenarios)
         values.aliases = self.runtime.aliases
         for name, number in self.scalars.items():
             values.put(name, "", np.full((1, 1, 1, 1, 1), number))
         if xp is not np:
             values.held = {n: (a, xp.array(v.astype(np.float32))) for n, (a, v) in values.held.items()}
-        self.runtime.wide(values, xp, kept, self.changes, check)
+        self.runtime.wide(values, xp, kept, self.changes, check, wanted)
         return values
 
     def table(self, values: Values, name: str, shape: tuple) -> np.ndarray:
@@ -232,7 +233,7 @@ class Job:
                 answers.put(name, "s", values.get(name)[1][:, :, 0, 0, 0])
         for name in self.scalars:
             answers.put(name, "", np.full((1, 1), self.scalars[name]))
-        self.runtime.curves(answers, check)
+        self.runtime.curves(answers, check, self.core_jobs)
         star = np.broadcast_to(answers.get("n_star")[1], (shape[0], 1))[:, 0]
         found = np.isin(star, counts)
         column = np.searchsorted(counts, np.where(found, star, counts[0]))

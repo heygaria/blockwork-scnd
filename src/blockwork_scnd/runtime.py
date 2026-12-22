@@ -84,7 +84,20 @@ class Runtime:
                     raise ContractError(f"{card.id} promised {port.name} and gave none")
                 values.put(port.name, port.axes, given[port.name])
 
-    def wide(self, values: Values, xp=np, kept: dict | None = None, changes: frozenset = frozenset(), check: bool = False) -> None:
+    def behind(self, wanted: tuple) -> set:
+        """The network functions needed for these outputs, and no others."""
+        giver = {p.name: c for c in self.stage("network") for p in c.gives}
+        found, left = set(), list(wanted)
+        while left:
+            name = left.pop()
+            while name not in giver and name in self.aliases:
+                name = self.aliases[name]
+            if name in giver and giver[name].id not in found:
+                found.add(giver[name].id)
+                left += [p.name for p in giver[name].needs]
+        return found
+
+    def wide(self, values: Values, xp=np, kept: dict | None = None, changes: frozenset = frozenset(), check: bool = False, wanted: tuple = ()) -> None:
         """The network stage: every array has five axes.
 
         `kept` carries results from one block to the next. `changes` names every input that may differ between those
@@ -93,7 +106,10 @@ class Runtime:
         """
         kept = {} if kept is None else kept
         changing = set(changes)
+        some = self.behind(wanted) if wanted else None
         for card in self.stage("network"):
+            if some is not None and card.id not in some:
+                continue
             names = [(p, values.real(p.name)) for p in card.needs]
             moves = any(real in changing for _, real in names)
             if not moves and card.id in kept:
@@ -127,7 +143,7 @@ class Runtime:
                 if moves:
                     changing.add(port.name)
 
-    def curves(self, values: Values, check: bool = False) -> None:
+    def curves(self, values: Values, check: bool = False, core_jobs: dict | None = None) -> None:
         """The answer stage: arrays are scenario by warehouse count."""
         for card in self.stage("answer"):
             taken = {}
@@ -138,6 +154,8 @@ class Runtime:
                     taken[port.name] = None
                 else:
                     raise ContractError(f"{card.id}: {port.name} has no value")
+            if card.uses:
+                taken["use"] = self._tools(card, core_jobs or {})
             given = self.code[card.id](np, **taken)
             self.calls += 1
             for port in card.gives:
